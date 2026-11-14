@@ -35,11 +35,13 @@ These are software-generated scenarios, not measurements collected from an opera
 
 Detection rate and anomaly-detected status are different metrics. A run can be marked as detecting an anomaly even when not every post-onset point exceeds the threshold.
 
-### 4.1 Normalization and sensitivity comparison
+### 4.1 Normalization, comparison scope, and sensitivity analysis
 
-The default `pipeline-default` strategy preserves the original pipeline behavior: the uncompensated mode uses the standard deviation of raw calibration measurements (with a floor of 10% of the configured sensor baseline standard deviation), while the compensated mode uses the standard deviation of calibration residuals calculated with the assumed temperature coefficient (with a numerical floor of `1e-9`). Both scales are estimated from calibration data only.
+The default `pipeline-default` strategy preserves the original pipeline behavior. The uncompensated mode standardizes measurements using the standard deviation of raw calibration values, with a floor of 10% of the sensor's configured baseline standard deviation. The compensated mode standardizes compensation residuals using the standard deviation of calibration residuals calculated with the assumed temperature coefficient, with a numerical floor of `1e-9`.
 
-EXP-07 now also accepts an optional final `normalizationStrategy` argument:
+Both scales are calculated from calibration data only; evaluation samples and injected anomaly samples are not used to estimate them. Because the default scales differ, comparing the two processing modes compares complete processing pipelines—not a controlled experiment in which temperature compensation is the only changed variable. Differences in threshold crossings can reflect both the compensation operation and the normalization scale. These results should therefore be interpreted as evidence about the configured pipelines, not as an isolated causal estimate of temperature compensation's effect.
+
+EXP-07 also accepts an optional final `normalizationStrategy` argument:
 
 - `pipeline-default`: preserve the original mode-specific scales and existing report values.
 - `raw-calibration-std`: apply the raw calibration standard deviation to both processing modes.
