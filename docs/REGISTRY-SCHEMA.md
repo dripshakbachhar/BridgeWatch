@@ -141,16 +141,43 @@ All rules are implemented in `src/registry/validation.ts`.
 
 ## 7. Import procedure (Open Data Nepal SRN)
 
-> [!WARNING] Do not automate a live HTTP fetch from Open Data Nepal without confirming the download URL from the CKAN API. URLs may rotate without the package ID changing.
+The SRN dataset has been verified, downloaded, checksummed, and ingested into
+the repository under `data/`:
 
-1. Visit the CKAN API: `https://opendatanepal.com/api/3/action/package_show?id=be592bda-0117-4b38-b0f7-a5d46b81069e`
-2. Retrieve the CSV resource URL from `result.resources[0].url`.
-3. Download the CSV. Record the download timestamp (UTC).
-4. Parse with a standard CSV parser into `OpenDataNepalSrnRawRow[]` (column headers must match exactly).
-5. Run `runAdapter(openDataNepalSrnAdapter, rows)`.
-6. Inspect the returned `IngestionReport`. Review all rejected and incomplete records before storing.
-7. Do NOT merge records from different sources using name or coordinate similarity alone.
-8. Attribute: "Data sourced from Open Data Nepal under CC BY 4.0 — Government of Nepal, Department of Roads."
+- **Raw source:** `data/raw/opendatanepal-srn-bridges.csv` (`156,581` bytes)
+- **Provenance manifest:** `data/raw/opendatanepal-srn-bridges.manifest.json`
+- **SHA-256 checksum:** `0f2e47892203e6b0bd27c52db60d5ad0e28c3c05190ae14a93f4711377390f83`
+- **Retrieved (UTC):** `2026-11-28T12:46:13Z`
+- **CKAN API:** `https://api.opendatanepal.com/api/3/action/package_show?id=be592bda-0117-4b38-b0f7-a5d46b81069e`
+- **Portal URL:** `https://opendatanepal.com/dataset/list-of-main-bridges-of-srn`
+- **Publisher / Organization:** Department of Roads (DoR), Government of Nepal (from SSRN 2015/16)
+- **License:** Creative Commons Attribution (`CC BY 4.0` / `cc-by`, `http://www.opendefinition.org/licenses/cc-by`)
+- **Normalized output:** `data/normalized/srn-bridges.json` (`1,704` unique records)
+- **Ingestion report:** `data/normalized/srn-ingestion-report.json`
+
+### Re-running ingestion
+
+```bash
+npm run ingest:srn
+```
+
+This runs `scripts/ingest-srn.mjs`, which verifies the raw CSV's SHA-256 digest
+against the manifest, parses all rows with `parseStrictCsv`, runs
+`ingestSrnCsv` (reusing `openDataNepalSrnAdapter` and the shared validation
+engine), and deterministically regenerates `data/normalized/srn-bridges.json`
+and `data/normalized/srn-ingestion-report.json`.
+
+### Observed ingestion counts (2026-11-28)
+
+| Metric | Count | Notes |
+|--------|-------|-------|
+| Raw data rows | 1,709 | Excludes 1 header row |
+| Malformed CSV rows | 0 | Strict RFC 4180 parse |
+| Accepted records | 1,704 | Unique `BW-SRN-*` IDs (`1,691` `imported-unverified`, `13` `incomplete`) |
+| Rejected records | 5 | Duplicate `Bridge Identification` codes (`26/H003/003`, `27/H003/004`, `26/F103/001`, `35/F125/001`, `35/F125/003`) |
+| Incomplete records | 13 | Accepted with `COORDINATE_MISSING` warning (source contains non-numeric placeholders) |
+
+Attribution: "Data sourced from Open Data Nepal under CC BY 4.0 — Government of Nepal, Department of Roads."
 
 ---
 
