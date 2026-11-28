@@ -1,3 +1,5 @@
+import React from 'react';
+
 interface BridgeSchematicProps {
   highestComponentId: string;
   selectedComponentId: string;
@@ -29,10 +31,10 @@ function Pier({
         isHighest ? 'highest' : ''
       } ${isSelected ? 'selected' : ''}`}
       onClick={() => onSelectComponent(id)}
-      aria-label={`Select ${id}`}
+      aria-label={`Select ${id} ${label}`}
+      aria-pressed={isSelected}
     >
       <span className="pier-label">{label}</span>
-
       <span className="sensor-node sensor-node-upper" />
       <span className="sensor-node sensor-node-lower" />
     </button>
@@ -44,26 +46,72 @@ export default function BridgeSchematic({
   selectedComponentId,
   onSelectComponent
 }: BridgeSchematicProps) {
+  const isDeckSelected = selectedComponentId === 'DECK-01';
+  const isDeckHighest = highestComponentId === 'DECK-01';
+
+  const isBeam1Selected = selectedComponentId === 'BEAM-01';
+  const isBeam1Highest = highestComponentId === 'BEAM-01';
+
+  const isBeam2Selected = selectedComponentId === 'BEAM-02';
+  const isBeam2Highest = highestComponentId === 'BEAM-02';
+
+  const isFoundSelected = selectedComponentId === 'FOUND-01';
+  const isFoundHighest = highestComponentId === 'FOUND-01';
+
   return (
     <div
       className="bridge-model"
-      aria-label="Interactive simplified bridge structure"
+      aria-label="Interactive simplified bridge structure model"
     >
       <div className="bridge-status">
         <span className="bridge-status-dot" />
-        <span>SIMULATED STRUCTURE</span>
+        <span>SYNTHETIC TOPOLOGY MODEL</span>
       </div>
 
       <div className="bridge-structure">
-        <div className="bridge-deck">
+        <button
+          type="button"
+          className={`bridge-deck ${isDeckHighest ? 'highest' : ''} ${
+            isDeckSelected ? 'selected' : ''
+          }`}
+          onClick={() => onSelectComponent('DECK-01')}
+          aria-label="Select DECK-01 Main Deck"
+          aria-pressed={isDeckSelected}
+        >
           <span className="deck-label">MAIN DECK</span>
-        </div>
+        </button>
 
-        <div className="bridge-beam bridge-beam-left" />
-        <div className="bridge-beam bridge-beam-center" />
-        <div className="bridge-beam bridge-beam-right" />
+        <button
+          type="button"
+          className={`bridge-beam bridge-beam-left ${
+            isBeam1Highest ? 'highest' : ''
+          } ${isBeam1Selected ? 'selected' : ''}`}
+          onClick={() => onSelectComponent('BEAM-01')}
+          aria-label="Select BEAM-01 Left Beam"
+          aria-pressed={isBeam1Selected}
+        />
 
-        <div className="bridge-piers">
+        <button
+          type="button"
+          className={`bridge-beam bridge-beam-center ${
+            isBeam2Highest ? 'highest' : ''
+          } ${isBeam2Selected ? 'selected' : ''}`}
+          onClick={() => onSelectComponent('BEAM-02')}
+          aria-label="Select BEAM-02 Center Beam"
+          aria-pressed={isBeam2Selected}
+        />
+
+        <button
+          type="button"
+          className={`bridge-beam bridge-beam-right ${
+            isBeam2Highest ? 'highest' : ''
+          } ${isBeam2Selected ? 'selected' : ''}`}
+          onClick={() => onSelectComponent('BEAM-02')}
+          aria-label="Select BEAM-02 Right Beam Span"
+          aria-pressed={isBeam2Selected}
+        />
+
+        <div className="bridge-piers" role="group" aria-label="Bridge piers">
           <Pier
             id="PIER-01"
             label="P1"
@@ -89,11 +137,19 @@ export default function BridgeSchematic({
           />
         </div>
 
-        <div className="bridge-foundations">
+        <button
+          type="button"
+          className={`bridge-foundations ${
+            isFoundHighest ? 'highest' : ''
+          } ${isFoundSelected ? 'selected' : ''}`}
+          onClick={() => onSelectComponent('FOUND-01')}
+          aria-label="Select FOUND-01 Foundation"
+          aria-pressed={isFoundSelected}
+        >
           <span />
           <span />
           <span />
-        </div>
+        </button>
 
         <div className="bridge-ground" />
       </div>
@@ -101,12 +157,12 @@ export default function BridgeSchematic({
       <div className="bridge-legend">
         <span>
           <i className="legend-component" />
-          component
+          structural component
         </span>
 
         <span>
           <i className="legend-sensor" />
-          sensor node
+          virtual channel node
         </span>
 
         <span>

@@ -46,12 +46,12 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
     statusLabel: 'Planned (Phase 2)',
     tagline: 'Geospatial Nepal River Basin & Highway Map',
     description:
-      'National geospatial layer mapping strategic road bridges across Nepal’s 7 provinces, 77 districts, river basins, and seismic fault corridors.',
+      'Planned national geospatial layer mapping strategic road bridges across Nepal’s 7 provinces, 77 districts, river basins, and seismic fault corridors.',
     plannedPhase: 'Phase 2',
     targetSources: [
-      'LocalBoundaries of Nepal (CC BY 4.0)',
-      'OpenStreetMap Highway Geometries (ODbL)',
-      'National Geoportal Transport Layers'
+      'LocalBoundaries of Nepal (Candidate: CC BY 4.0)',
+      'OpenStreetMap Highway Geometries (Candidate: ODbL)',
+      'National Geoportal Transport Layers (Candidate: subject to review)'
     ]
   },
   registry: {
@@ -62,11 +62,11 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
     statusLabel: 'Planned (Phase 2)',
     tagline: 'Nepal National Bridge Asset Inventory',
     description:
-      'Verified physical and structural inventory of bridges (girder, truss, suspension, arch, cable-stayed) along strategic road networks (SRN).',
+      'Planned inventory of physical and structural bridge assets along strategic road networks (SRN), subject to official data-sharing agreements.',
     plannedPhase: 'Phase 2',
     targetSources: [
-      'Department of Roads (DoR) Bridge Branch Records',
-      'Bridge Management System (BMS) Field Inventories'
+      'Department of Roads (DoR) Bridge Branch Records (Candidate: permission-gated)',
+      'Bridge Management System (BMS) Field Inventories (Candidate: permission-gated)'
     ]
   },
   monitoring: {
@@ -75,9 +75,9 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
     category: 'core',
     status: 'active-prototype',
     statusLabel: 'Active Prototype',
-    tagline: 'Multi-Sensor Telemetry & Anomaly Detection',
+    tagline: 'Virtual Multi-Channel Telemetry & Anomaly Detection',
     description:
-      'Interactive 8-channel virtual bridge sensor array analyzing vibration, strain, tilt, and displacement with statistical Z-scores and spatial corroboration.'
+      'Interactive 8-channel virtual bridge sensor array analyzing simulated vibration, strain, tilt, and displacement with statistical Z-scores and spatial corroboration.'
   },
   environmental: {
     id: 'environmental',
@@ -87,7 +87,7 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
     statusLabel: 'External Feed Active',
     tagline: 'Regional Seismicity & Hydro-Meteorology',
     description:
-      'External environmental hazard observation layer integrating live USGS ComCat regional seismicity and thermal baseline compensation algorithms.'
+      'External environmental hazard observation layer integrating live USGS ComCat regional seismicity and modelled temperature compensation algorithms.'
   },
   condition: {
     id: 'condition',
@@ -97,11 +97,11 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
     statusLabel: 'Planned (Phase 3)',
     tagline: 'Structural Defect & Integrity Rating',
     description:
-      'Standardized visual and sensor-assisted condition appraisal framework compliant with Nepal Department of Roads inspection standards.',
+      'Planned condition appraisal framework referencing candidate inspection guidelines (e.g., DoR and standard element-level condition state models) once verified.',
     plannedPhase: 'Phase 3',
     targetSources: [
-      'DoR Bridge Inspection Guidelines',
-      'AASHTO / IRC Element-Level Condition State Models'
+      'DoR Bridge Inspection Guidelines (Candidate reference)',
+      'Element-Level Condition State Models (Candidate reference)'
     ]
   },
   deterioration: {
@@ -110,13 +110,13 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
     category: 'analysis',
     status: 'planned',
     statusLabel: 'Planned (Phase 3)',
-    tagline: 'Scour, Fatigue & Seismic Degradation',
+    tagline: 'Scour, Fatigue & Seismic Degradation Models',
     description:
-      'Predictive degradation models accounting for Himalayan riverbed scour during monsoon season, traffic overload fatigue, and seismic shaking cycles.',
+      'Planned predictive degradation models accounting for Himalayan riverbed scour during monsoon season, traffic overload fatigue, and seismic shaking cycles.',
     plannedPhase: 'Phase 3',
     targetSources: [
-      'DHM Monsoon Discharge & Scour Hydrology Records',
-      'Bridge Fatigue & Pier Scour Calculation Protocols'
+      'DHM Monsoon Discharge & Hydrology Records (Candidate: permission-gated)',
+      'Pier Scour & Fatigue Calculation Frameworks (Candidate: engineering reference)'
     ]
   },
   maintenance: {
@@ -127,11 +127,11 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
     statusLabel: 'Planned (Phase 4)',
     tagline: 'Lifecycle Budgeting & Intervention Prioritization',
     description:
-      'Decision-support engine calculating cost-benefit ratios, lifecycle maintenance schedules, and emergency intervention priorities across bridge assets.',
+      'Planned decision-support framework calculating cost-benefit ratios, lifecycle maintenance schedules, and intervention priorities across bridge assets.',
     plannedPhase: 'Phase 4',
     targetSources: [
-      'Nepal Public Procurement Rate Analysis for Civil Works',
-      'Life-Cycle Cost Analysis (LCCA) Frameworks'
+      'Nepal Public Procurement Rate Analysis for Civil Works (Candidate reference)',
+      'Life-Cycle Cost Analysis (LCCA) Frameworks (Candidate reference)'
     ]
   },
   research: {
@@ -140,8 +140,8 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
     category: 'science',
     status: 'research-suite',
     statusLabel: 'Research Suite',
-    tagline: 'Validation Experiments & Empirical Studies',
+    tagline: 'Reproducible Synthetic-Data Experiments',
     description:
-      'Experimental testbench executing EXP-01 through EXP-07, evaluating false alarm rates, detection delays, temporal patterns, and coefficient mismatch trade-offs.'
+      'Experimental testbench executing EXP-01 through EXP-07, evaluating algorithmic false alarm rates, detection delays, temporal patterns, and coefficient mismatch trade-offs under synthetic conditions.'
   }
 };

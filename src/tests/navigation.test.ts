@@ -50,4 +50,34 @@ describe('platform navigation & architecture contracts', () => {
       expect(section.tagline.length).toBeGreaterThan(5);
     }
   });
+
+  it('enforces accurate engineering terminology in navigation metadata', () => {
+    // Research laboratory must describe synthetic experiments, not field validation
+    expect(PLATFORM_SECTIONS.research.tagline.toLowerCase()).toContain('synthetic-data');
+    expect(PLATFORM_SECTIONS.research.description.toLowerCase()).toContain('synthetic');
+
+    // Structural monitoring must state virtual/simulated channels
+    expect(PLATFORM_SECTIONS.monitoring.tagline.toLowerCase()).toContain('virtual');
+    expect(PLATFORM_SECTIONS.monitoring.description.toLowerCase()).toContain('virtual');
+
+    // Condition assessment must not claim unverified compliance
+    expect(PLATFORM_SECTIONS.condition.description.toLowerCase()).not.toContain('compliant with');
+    expect(PLATFORM_SECTIONS.condition.description.toLowerCase()).toContain('planned');
+
+    // Environmental intelligence must refer to external feed
+    expect(PLATFORM_SECTIONS.environmental.status).toBe('external-feed');
+    expect(PLATFORM_SECTIONS.environmental.description).toContain('USGS ComCat');
+  });
+
+  it('correctly maps module categories', () => {
+    expect(PLATFORM_SECTIONS.overview.category).toBe('core');
+    expect(PLATFORM_SECTIONS.monitoring.category).toBe('core');
+    expect(PLATFORM_SECTIONS.atlas.category).toBe('operations');
+    expect(PLATFORM_SECTIONS.registry.category).toBe('operations');
+    expect(PLATFORM_SECTIONS.environmental.category).toBe('analysis');
+    expect(PLATFORM_SECTIONS.condition.category).toBe('analysis');
+    expect(PLATFORM_SECTIONS.deterioration.category).toBe('analysis');
+    expect(PLATFORM_SECTIONS.maintenance.category).toBe('analysis');
+    expect(PLATFORM_SECTIONS.research.category).toBe('science');
+  });
 });
