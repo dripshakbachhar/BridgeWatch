@@ -45,7 +45,7 @@ export default function OverviewView({
 
   return (
     <div className="overview-view">
-      {/* 1. Concise Platform Overview Card */}
+      {/* 1. Platform Overview & Scope Card */}
       <section className="panel platform-overview-card" aria-labelledby="platform-mission-title">
         <div className="panel-heading">
           <div>
@@ -58,38 +58,37 @@ export default function OverviewView({
         <div className="overview-hero-content">
           <p className="overview-lead">
             BridgeWatch is being engineered into a standalone intelligence and Structural Health
-            Monitoring (SHM) platform specifically adapted for Nepal’s transportation network.
-            The system combines physical sensor telemetry with macro-environmental hazard intelligence
-            to support timely maintenance decisions across mountain highways, river crossings, and
-            active Himalayan seismic zones.
+            Monitoring (SHM) platform concept tailored for Nepal’s transportation corridors.
+            The system couples simulated multi-sensor telemetry with macro-environmental hazard context
+            to study decision-support models for mountain river crossings and active Himalayan fault zones.
           </p>
 
           <div className="overview-badges-row">
             <div className="overview-badge-item">
               <span className="badge-bullet status-dot-active" />
               <span>
-                <strong>Structural Health Monitoring:</strong> 8-channel virtual sensor telemetry engine
+                <strong>Structural Health Monitoring:</strong> 8-channel synthetic sensor simulation engine
               </span>
             </div>
 
             <div className="overview-badge-item">
               <span className="badge-bullet status-dot-live" />
               <span>
-                <strong>Seismic Context:</strong> Real-time regional earthquake feed via USGS ComCat
+                <strong>Seismic Context:</strong> Real-time regional earthquake feed via USGS ComCat API
               </span>
             </div>
 
             <div className="overview-badge-item">
               <span className="badge-bullet status-dot-research" />
               <span>
-                <strong>Research Laboratory:</strong> 7 empirical validation experiments (EXP-01..07)
+                <strong>Research Laboratory:</strong> 7 reproducible synthetic-data experiments (EXP-01..07)
               </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Visible Data Provenance & Status Area */}
+      {/* 2. Visible Data Provenance & Integrity Area */}
       <ProvenanceBanner />
 
       {/* 3. Structural Health Monitoring Simulation Section */}
@@ -97,7 +96,7 @@ export default function OverviewView({
         <div className="panel-heading">
           <div>
             <div className="eyebrow">STRUCTURAL HEALTH MONITORING · PROTOTYPE</div>
-            <h2 id="shm-overview-heading">Virtual Bridge Telemetry Console</h2>
+            <h2 id="shm-overview-heading">Synthetic Bridge Telemetry Console</h2>
           </div>
           {highestAssessment && (
             <div className={`status-pill status-${highestAssessment.severity}`}>
@@ -131,13 +130,13 @@ export default function OverviewView({
 
         <div className="metrics-grid">
           <article className="metric-card">
-            <span>Monitored channels</span>
+            <span>Configured channels</span>
             <strong>{sensors.length}</strong>
             <small className="metric-provenance">Synthetic model</small>
           </article>
 
           <article className="metric-card">
-            <span>Active anomalies</span>
+            <span>Active deviations</span>
             <strong className={activeAnomalies.length > 0 ? 'metric-highlight-alert' : ''}>
               {activeAnomalies.length}
             </strong>
@@ -151,9 +150,9 @@ export default function OverviewView({
           </article>
 
           <article className="metric-card">
-            <span>Composite Z-score</span>
+            <span>Composite deviation score</span>
             <strong>{highestAssessment?.score.toFixed(2) ?? '0.00'}</strong>
-            <small className="metric-provenance">Mean absolute deviation</small>
+            <small className="metric-provenance">Mean absolute Z-score</small>
           </article>
         </div>
 
@@ -167,8 +166,8 @@ export default function OverviewView({
 
         <div className="shm-section-footer">
           <p className="shm-footer-text">
-            The simulated structure monitors an 8-channel array across deck, beam, pier, and foundation elements.
-            Select any pier to review localized sensor observations and corroboration evidence.
+            The synthetic simulation evaluates an 8-channel virtual array across deck, beam, pier, and foundation elements.
+            Select any structural element to review localized telemetry observations and corroboration evidence.
           </p>
           <button
             type="button"
@@ -193,7 +192,7 @@ export default function OverviewView({
         <p className="hazard-separation-note">
           <strong>Notice of Clear Separation:</strong> External regional seismic events are collected to
           provide environmental hazard context along Himalayan fault corridors. They are deliberately kept
-          separate from physical sensor measurements and must never be interpreted as bridge damage evidence.
+          separate from synthetic structural telemetry and must never be interpreted as bridge damage evidence.
         </p>
 
         <EarthquakeFeedPanel />
@@ -214,24 +213,18 @@ export default function OverviewView({
           Modules currently in development display their design scope and candidate official data sources.
         </p>
 
-        <div className="modules-grid">
+        <div className="modules-grid" role="list">
           {sectionsList.map((sec) => {
             const isCurrent = sec.id === 'overview';
             const isPlanned = sec.status === 'planned';
 
             return (
-              <article
+              <button
+                type="button"
                 key={sec.id}
                 className={`module-card ${isCurrent ? 'module-card-current' : ''}`}
                 onClick={() => onNavigateToSection(sec.id)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onNavigateToSection(sec.id);
-                  }
-                }}
+                aria-label={`Open ${sec.label} module`}
               >
                 <div className="module-card-top">
                   <span className={`module-status-tag status-tag-${sec.status}`}>
@@ -253,7 +246,7 @@ export default function OverviewView({
                         : 'Open module →'}
                   </span>
                 </div>
-              </article>
+              </button>
             );
           })}
         </div>

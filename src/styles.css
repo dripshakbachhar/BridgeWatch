@@ -2254,3 +2254,128 @@ a:focus-visible {
     justify-content: center;
   }
 }
+
+
+/* ============================================================
+ * ACCESSIBILITY & INTERACTION HARDENING (TASK 2)
+ * ============================================================ */
+
+/* Native button module-card styling reset */
+button.module-card {
+  font-family: inherit;
+  text-align: left;
+  width: 100%;
+  color: inherit;
+}
+
+button.module-card:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 3px;
+}
+
+/* Table channel selection button */
+.table-channel-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #7dd3fc;
+  font-family: inherit;
+  font-size: 0.84rem;
+  padding: 4px 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.15s ease;
+}
+
+.table-channel-btn:hover {
+  background: #142536;
+  border-color: #27445e;
+  color: #bae6fd;
+}
+
+.table-channel-btn:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* Tabpanel focus outline */
+.platform-content-container:focus-visible {
+  outline: 1px solid #1e2c38;
+}
+
+/* Bridge Schematic Interactive Button States */
+button.bridge-deck {
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+button.bridge-deck:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+button.bridge-deck.selected {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.12);
+}
+
+button.bridge-deck.highest {
+  border-color: rgba(216, 92, 92, 0.85);
+}
+
+button.bridge-deck:focus-visible,
+button.bridge-beam:focus-visible,
+button.bridge-foundations:focus-visible,
+button.bridge-pier:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 3px;
+}
+
+button.bridge-beam {
+  cursor: pointer;
+  border: none;
+  outline: none;
+  transition: all 160ms ease;
+}
+
+button.bridge-beam:hover {
+  background: rgba(255, 255, 255, 0.35);
+  height: 5px;
+}
+
+button.bridge-beam.selected {
+  background: #ffffff;
+  height: 5px;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+}
+
+button.bridge-beam.highest {
+  background: #f87171;
+}
+
+button.bridge-foundations {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+  outline: none;
+}
+
+button.bridge-foundations:hover span {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+button.bridge-foundations.selected span {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+button.bridge-foundations.highest span {
+  border-color: rgba(216, 92, 92, 0.85);
+}

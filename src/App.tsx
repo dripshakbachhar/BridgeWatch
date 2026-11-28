@@ -103,7 +103,13 @@ export default function App() {
         onSelectSection={setActiveSection}
       />
 
-      <div className="platform-content-container">
+      <div
+        className="platform-content-container"
+        role="tabpanel"
+        id={`panel-${activeSection}`}
+        aria-labelledby={`tab-${activeSection}`}
+        tabIndex={0}
+      >
         {renderActiveView()}
       </div>
 
@@ -111,13 +117,14 @@ export default function App() {
         <div className="footer-content">
           <p>
             <strong>BridgeWatch Engineering Notice:</strong> The structural monitoring telemetry engine is a
-            synthetic-data research prototype for methodology validation. Sensor thresholds and severity scores
-            represent analytical rules, not regulatory bridge safety limits or official certification criteria.
+            reproducible synthetic-data research prototype for methodology exploration. Channel thresholds and
+            severity scores represent analytical mathematical rules, not regulatory bridge safety limits,
+            design criteria, or structural certification verdicts.
           </p>
           <p className="footer-subtext">
             Regional seismicity context is delivered via public API feeds from the USGS ComCat system.
-            National bridge registers and hydrological data feeds follow the integration governance in{' '}
-            <code>docs/NEPAL-DATA-SOURCES.md</code>.
+            Candidate national bridge registers and hydrological data feeds follow the integration governance
+            defined in <code>docs/NEPAL-DATA-SOURCES.md</code>.
           </p>
         </div>
       </footer>

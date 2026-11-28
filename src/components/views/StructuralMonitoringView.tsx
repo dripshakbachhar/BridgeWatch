@@ -101,30 +101,28 @@ export default function StructuralMonitoringView({
           ))}
         </select>
         <span className="hint">
-          100 deterministic measurements per sensor · seed 7
+          100 deterministic measurements per synthetic channel · seed 7
         </span>
       </section>
 
       <section className="metrics-grid">
         <article className="metric-card">
-          <span>Sensors online</span>
-          <strong>
-            {sensors.length} / {sensors.length}
-          </strong>
+          <span>Configured channels</span>
+          <strong>{sensors.length} synthetic</strong>
         </article>
 
         <article className="metric-card">
-          <span>Active anomalies</span>
+          <span>Active deviations</span>
           <strong>{activeAnomalies.length}</strong>
         </article>
 
         <article className="metric-card">
-          <span>Highest priority</span>
+          <span>Highest priority component</span>
           <strong>{highest?.componentId ?? 'N/A'}</strong>
         </article>
 
         <article className="metric-card">
-          <span>Top score</span>
+          <span>Top deviation score</span>
           <strong>{highest?.score.toFixed(2) ?? 'N/A'}</strong>
         </article>
       </section>
@@ -136,7 +134,7 @@ export default function StructuralMonitoringView({
               <div className="eyebrow">STRUCTURAL MODEL</div>
               <h2>Bridge workspace</h2>
             </div>
-            <span className="small-tag">Interactive</span>
+            <span className="small-tag">Interactive model</span>
           </div>
 
           <BridgeSchematic
@@ -146,7 +144,7 @@ export default function StructuralMonitoringView({
           />
 
           <div className="diagram-caption">
-            <span>Click a structural pier to inspect its evidence</span>
+            <span>Click any structural component or pier to inspect associated telemetry</span>
           </div>
         </article>
 
@@ -183,17 +181,17 @@ export default function StructuralMonitoringView({
 
               <div className="evidence-summary">
                 <div>
-                  <span>Connected sensors</span>
+                  <span>Associated channels</span>
                   <strong>{selectedComponentSensors.length}</strong>
                 </div>
 
                 <div>
-                  <span>Flagged sensors</span>
+                  <span>Flagged channels</span>
                   <strong>{selectedComponentAnomalies.length}</strong>
                 </div>
 
                 <div>
-                  <span>Highest sensor severity</span>
+                  <span>Worst channel severity</span>
                   <strong>
                     {severityLabel[selectedComponentAssessment.severity]}
                   </strong>
@@ -203,12 +201,12 @@ export default function StructuralMonitoringView({
               <div className="cross-sensor-panel">
                 <div className="cross-sensor-heading">
                   <div>
-                    <div className="eyebrow">CROSS-SENSOR EVIDENCE</div>
+                    <div className="eyebrow">CROSS-SENSOR CORROBORATION</div>
                     <h3>
                       {!crossSensorEvidenceAvailable
-                        ? 'Sensor evidence unavailable'
+                        ? 'Channel data unavailable'
                         : selectedCrossSensorEvidence.corroborated
-                          ? 'Corroborating sensor evidence'
+                          ? 'Corroborating channel evidence'
                           : 'No corroboration established'}
                     </h3>
                   </div>
@@ -232,12 +230,12 @@ export default function StructuralMonitoringView({
 
                 <div className="cross-sensor-grid">
                   <div>
-                    <span>Sensors monitored</span>
+                    <span>Channels evaluated</span>
                     <strong>{selectedCrossSensorEvidence.sensorCount}</strong>
                   </div>
 
                   <div>
-                    <span>Abnormal channels</span>
+                    <span>Channels with deviations</span>
                     <strong>{selectedCrossSensorEvidence.abnormalSensorCount}</strong>
                   </div>
 
@@ -256,30 +254,32 @@ export default function StructuralMonitoringView({
 
                 <p className="cross-sensor-explanation">
                   {!crossSensorEvidenceAvailable
-                    ? 'No sensor analyses are available for this component. Its condition cannot be inferred from missing evidence.'
+                    ? 'No synthetic channel analyses are available for this component. Its condition cannot be inferred from missing data.'
                     : selectedCrossSensorEvidence.corroborated
-                      ? 'Multiple sensor channels associated with this component show abnormal behavior. This provides corroborating evidence, but does not by itself establish structural damage or unsafe conditions.'
-                      : 'Available sensor evidence does not meet the rule for corroboration across multiple abnormal channels.'}
+                      ? 'Multiple sensor channels associated with this component show deviations. In this simulation, corroboration requires ≥ 2 abnormal channels, but this alone does not establish structural damage.'
+                      : 'Available channel evidence does not meet the criteria for corroboration across multiple abnormal channels.'}
                 </p>
               </div>
 
               <div className="component-sensors">
-                <div className="eyebrow">SENSOR EVIDENCE</div>
+                <div className="eyebrow">CHANNEL TELEMETRY</div>
 
-                <div className="sensor-evidence-list">
+                <div className="sensor-evidence-list" role="list">
                   {selectedComponentSensors.map((sensor) => {
                     const analysis = analyses.find((item) => item.sensorId === sensor.id);
                     if (!analysis) return null;
+                    const isSelected = sensor.id === selectedSensor.id;
 
                     return (
                       <button
                         type="button"
                         key={sensor.id}
                         className={
-                          sensor.id === selectedSensor.id
+                          isSelected
                             ? 'sensor-evidence selected'
                             : 'sensor-evidence'
                         }
+                        aria-pressed={isSelected}
                         onClick={() => onSelectSensor(sensor.id)}
                       >
                         <span>
@@ -302,22 +302,22 @@ export default function StructuralMonitoringView({
               </div>
 
               <div className="assessment-reason">
-                <div className="eyebrow">CURRENT EVIDENCE</div>
+                <div className="eyebrow">CURRENT OBSERVATIONS</div>
                 {selectedComponentAnomalies.length === 0 ? (
                   <p>
-                    No connected sensor is currently outside the configured watch threshold.
+                    No associated synthetic channel is currently outside the configured watch threshold.
                   </p>
                 ) : (
                   <p>
-                    {selectedComponentAnomalies.length} connected sensor(s) currently show
-                    deviations from their configured baselines. Select a sensor to inspect its signal trace.
+                    {selectedComponentAnomalies.length} associated synthetic channel(s) currently show
+                    deviations from their baseline model. Select a channel to inspect its signal trace.
                   </p>
                 )}
               </div>
             </>
           ) : (
             <div className="signal-empty">
-              No sensor assessment is available for this component.
+              No channel assessment is available for this component.
             </div>
           )}
         </article>
@@ -336,7 +336,7 @@ export default function StructuralMonitoringView({
             <div className="assessment-row" key={assessment.componentId}>
               <div>
                 <strong>{assessment.componentId}</strong>
-                <span>{assessment.sensorAnalyses.length} sensor(s)</span>
+                <span>{assessment.sensorAnalyses.length} channel(s)</span>
               </div>
 
               <div className="assessment-right">
@@ -353,22 +353,22 @@ export default function StructuralMonitoringView({
       <section className="panel">
         <div className="panel-heading">
           <div>
-            <div className="eyebrow">SENSOR ANALYSIS</div>
-            <h2>Latest simulated measurements</h2>
+            <div className="eyebrow">CHANNEL ANALYSIS</div>
+            <h2>Latest simulated telemetry</h2>
           </div>
           <span className="small-tag">Z-score model</span>
         </div>
 
         <div className="table-wrap">
-          <table>
+          <table aria-label="Latest simulated channel telemetry">
             <thead>
               <tr>
-                <th>Sensor</th>
-                <th>Component</th>
-                <th>Latest value</th>
-                <th>Z-score</th>
-                <th>Status</th>
-                <th>Reason</th>
+                <th scope="col">Channel</th>
+                <th scope="col">Component</th>
+                <th scope="col">Latest value</th>
+                <th scope="col">Z-score</th>
+                <th scope="col">Status</th>
+                <th scope="col">Reason</th>
               </tr>
             </thead>
 
@@ -381,11 +381,19 @@ export default function StructuralMonitoringView({
                 return (
                   <tr
                     key={analysis.sensorId}
-                    onClick={() => onSelectSensor(sensor.id)}
                     className={isSelected ? 'selected-row' : ''}
                     aria-selected={isSelected}
                   >
-                    <td>{analysis.sensorId}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="table-channel-btn"
+                        onClick={() => onSelectSensor(sensor.id)}
+                        aria-label={`Select channel ${analysis.sensorId}`}
+                      >
+                        <strong>{analysis.sensorId}</strong>
+                      </button>
+                    </td>
                     <td>{analysis.componentId}</td>
                     <td>
                       {analysis.latestValue.toFixed(2)} {sensor.unit}
@@ -411,12 +419,12 @@ export default function StructuralMonitoringView({
             <div className="eyebrow">SIGNAL INVESTIGATION</div>
             <h2>{selectedSensor.id}</h2>
           </div>
-          <span className="small-tag">Selected sensor</span>
+          <span className="small-tag">Selected channel</span>
         </div>
 
         <div className="metrics-grid">
           <article className="metric-card">
-            <span>Sensor type</span>
+            <span>Channel type</span>
             <strong>{selectedSensor.type}</strong>
           </article>
 
@@ -488,14 +496,14 @@ export default function StructuralMonitoringView({
         />
 
         <div className="table-wrap">
-          <table>
+          <table aria-label="Selected channel baseline comparison">
             <thead>
               <tr>
-                <th>Baseline mean</th>
-                <th>Baseline std dev</th>
-                <th>Latest value</th>
-                <th>Z-score</th>
-                <th>Status</th>
+                <th scope="col">Baseline mean</th>
+                <th scope="col">Baseline std dev</th>
+                <th scope="col">Latest value</th>
+                <th scope="col">Z-score</th>
+                <th scope="col">Status</th>
               </tr>
             </thead>
 
