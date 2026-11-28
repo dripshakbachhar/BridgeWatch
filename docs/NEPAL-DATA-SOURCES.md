@@ -13,6 +13,7 @@
 | Meteorological and hydrological observations | [Department of Hydrology and Meteorology data service](https://www.dhm.gov.np/request-data) | Official observation datasets through a formal request process | Permission-gated. Obtain and preserve the applicable terms before importing, storing, redistributing or publishing any supplied data. |
 | Earthquake events | [USGS FDSN Event API](https://earthquake.usgs.gov/fdsnws/event/1/) | Queryable earthquake catalogue, including GeoJSON responses | Initial API candidate for regional seismic context. Record event origin time, update time, magnitude type, location, depth, event identifier and source. Do not interpret regional event records as bridge-specific damage evidence. |
 | National geospatial layers | [National Geoportal](https://www.nationalgeoportal.gov.np/) | Government geospatial datasets, metadata, map services and downloads | Dataset-by-dataset review required. Some downloads require login. Record publisher, metadata, license/terms, version and date before use. |
+| Administrative boundaries | [LocalBoundaries of Nepal](https://localboundries.oknp.org/download/) | 7 provinces, 77 districts and local-level boundaries in GeoJSON/TopoJSON and other formats | Strong candidate for the first atlas layer. The catalog states WGS84 (EPSG:4326) and CC BY 4.0. Note: its district polygons are dissolved from local-level boundaries; retain that provenance and verify the exact release before use. |
 | Nepal geospatial catalogue | [GeoNepal](https://geonepal.info/) | Discovery of transportation, boundaries, disaster, environment and other layers | Discovery catalogue, not blanket permission. Inspect the original publisher and license for every selected layer. |
 | Base roads and geographic features | [OpenStreetMap](https://www.openstreetmap.org/) | Community-maintained road and geographic features | Candidate for a clearly attributed basemap/context layer. Review ODbL obligations, attribution requirements, extract provenance and update date before distribution. |
 
@@ -56,9 +57,10 @@ A source adapter should preserve, where available:
 
 1. Implement the provider-neutral ingestion and provenance model.
 2. Add the documented USGS earthquake feed as the first API-backed external context layer.
-3. Investigate BIPAD and DHM machine-readable access and permission; keep those adapters disabled until verified.
-4. Add selected National Geoportal / GeoNepal / OpenStreetMap layers only after per-dataset license and metadata review.
-5. Connect external environmental context to SHM only through explicit, documented analysis; keep it separate from direct structural sensor evidence.
+3. Use the LocalBoundaries Nepal administrative files as the initial atlas geometry after recording release metadata and CC BY 4.0 attribution.
+4. Investigate BIPAD and DHM machine-readable access and permission; keep those adapters disabled until verified.
+5. Add selected National Geoportal / GeoNepal / OpenStreetMap layers only after per-dataset license and metadata review.
+6. Connect external environmental context to SHM only through explicit, documented analysis; keep it separate from direct structural sensor evidence.
 
 ## Important limitation
 
