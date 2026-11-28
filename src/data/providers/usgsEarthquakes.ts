@@ -30,10 +30,6 @@ export interface FetchNepalEarthquakesOptions {
   fetcher?: typeof fetch;
 }
 
-interface GeoJsonFeatureCollection {
-  features: unknown[];
-}
-
 const USGS_QUERY_URL =
   'https://earthquake.usgs.gov/fdsnws/event/1/query';
 
@@ -165,14 +161,11 @@ export async function fetchNepalEarthquakes(
 
   const payload: unknown = await response.json();
 
-  if (
-    !isRecord(payload) ||
-    !Array.isArray((payload as GeoJsonFeatureCollection).features)
-  ) {
+  if (!isRecord(payload) || !Array.isArray(payload.features)) {
     throw new Error('USGS returned an unexpected GeoJSON response.');
   }
 
-  const events = (payload as GeoJsonFeatureCollection).features
+  const events = payload.features
     .map(parseFeature)
     .filter(
       (event): event is UsgsEarthquakeEvent => event !== null
