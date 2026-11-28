@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import BridgeSchematic from './components/engineering/BridgeSchematic';
+import EarthquakeFeedPanel from './components/data/EarthquakeFeedPanel';
 import EnvironmentalAnalysis from './components/engineering/EnvironmentalAnalysis';
 import SignalTrace from './components/engineering/SignalTrace';
 import { runSimulation } from './app/simulation';
@@ -661,6 +662,8 @@ export default function App() {
       </section>
 
       <EnvironmentalAnalysis />
+
+      <EarthquakeFeedPanel />
 
       <footer>
         Synthetic-data prototype. Thresholds and scores are
