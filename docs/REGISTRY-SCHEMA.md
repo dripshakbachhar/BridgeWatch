@@ -1,0 +1,185 @@
+# BridgeWatch Bridge Registry — Schema, Sources & Import Guide
+
+**Module:** `src/registry/`  
+**Status:** Phase 2, Task 1 — Data Architecture Foundation  
+**Branch:** `main`  
+**Last updated:** 2026-11-28
+
+---
+
+## 1. Purpose
+
+The Bridge Registry is the canonical inventory of physical bridge assets
+identified in licensed Nepal datasets. It is strictly separated from:
+
+- **SHM sensor readings** (`src/engineering/`) — remain synthetic until real
+  field sensors are commissioned.
+- **Inspection records** — defined in future Phase 3.
+- **Cost projections and maintenance schedules** — defined in future Phase 4.
+- **Safety conclusions** — no registry record may be used to assert bridge
+  safety without a validated engineering model and appropriate field evidence.
+
+---
+
+## 2. Schema overview
+
+```
+src/registry/
+├── types.ts               Core TypeScript types (schema)
+├── validation.ts          Validation engine
+├── idGenerator.ts         Deterministic stable ID generator
+├── adapter.ts             Source adapter interface and runner
+├── adapters/
+│   └── openDataNepalSrn.ts   Open Data Nepal SRN CSV adapter
+└── fixtures/
+    └── syntheticBridges.ts   Explicitly labelled synthetic test fixtures
+```
+
+---
+
+## 3. Record types
+
+### `BridgeInventoryRecord` — primary unit
+
+| Field | Type | Unit | Required | Notes |
+|-------|------|------|----------|-------|
+| `id` | `string` | — | ✓ | Format: `BW-<CODE>-<6-digits>`. Deterministic from (adapter, sourceRecordId). |
+| `name` | `string` | — | ✓ | Bridge or river/khola name from source. |
+| `sourceRecordId` | `string` | — | ✓ | Verbatim source record identifier. Never modified. |
+| `admin.province` | `NepalProvince` | — | Recommended | One of 7 federal provinces. |
+| `admin.district` | `string` | — | Recommended | One of 77 districts. |
+| `admin.localLevel` | `string` | — | Optional | Municipality or gaupalika. |
+| `coordinate.latitude` | `number` | Decimal degrees | Recommended | Nepal bbox: 26.347–30.447°N. |
+| `coordinate.longitude` | `number` | Decimal degrees | Recommended | Nepal bbox: 80.058–88.201°E. |
+| `coordinate.crs` | `'EPSG:4326'` | — | ✓ if coord | WGS-84 only. |
+| `chainageKm` | `number` | km | Optional | Distance from route start. |
+| `structuralType` | `BridgeStructuralType` | — | ✓ | Defaults to `'Unknown'` if not mappable. |
+| `lengthM` | `number \| null` | metres | Optional | Total bridge length. |
+| `widthM` | `number \| null` | metres | Optional | Carriageway width. |
+| `spanCount` | `number \| null` | integer | Optional | Number of spans. |
+| `roadClass` | `RoadClass` | — | ✓ | Defaults to `'Unknown'`. |
+| `constructionYear` | `number \| null` | YYYY | Optional | No estimates — null if unknown. |
+| `status` | `RegistryRecordStatus` | — | ✓ | See §4. |
+| `provenance` | `RegistryRecordProvenance` | — | ✓ | All sub-fields required. |
+| `updatedAt` | `number` | Unix ms UTC | ✓ | Last registry update timestamp. |
+
+> [!NOTE] Width and construction year are **not available** in the Open Data Nepal SRN CSV. They remain `null` for all SRN-sourced records until a richer source is integrated.
+
+---
+
+## 4. Record status lifecycle
+
+```
+fixture-synthetic   → Never promoted to any other status.
+
+imported-unverified → incomplete  (warnings found during validation)
+                    → verified    (manual or cross-reference confirmation)
+                    → conflicting (same bridge found with incompatible attributes in another source)
+```
+
+| Status | Meaning |
+|--------|---------|
+| `verified` | Cross-referenced with authoritative source; coordinates confirmed. May NOT be silently overwritten by re-import. |
+| `imported-unverified` | Ingested from licensed source; not yet independently checked. |
+| `incomplete` | Required optional fields (coordinate, dimensions) are missing. Accepted with diagnostics. |
+| `conflicting` | Same asset appears in multiple sources with incompatible attributes. |
+| `fixture-synthetic` | Explicitly synthetic. Never shown to users as a real Nepal bridge. |
+
+---
+
+## 5. Data sources
+
+| Source | Publisher | URL | License | Coverage | Access | Status |
+|--------|-----------|-----|---------|----------|--------|--------|
+| Main Bridges in Nepal SRN | Gov. of Nepal, Dept. of Roads (via Open Data Nepal) | https://opendatanepal.com | **CC BY 4.0** | 1,700+ SRN bridges; attributes: code, name, district, chainage, spans, type, length, lat, lon | Public CSV download via CKAN API | **Integrated — adapter implemented** |
+| DoR BMS Portal | Dept. of Roads | https://dor.gov.np | Not documented | Full SRN; interactive GIS; lookup by bridge code | Web dashboard; no documented public API | Candidate — verify API and terms before ingestion |
+| Local Roads BIMS | Local Roads Bridge Programme | https://bims.lrbpnepal.org | Not documented | Local/rural bridges; separate from SRN | Public-facing view; authentication for data export | Candidate — verify terms |
+| National Geoportal | Gov. of Nepal | https://nationalgeoportal.gov.np | Dataset-specific | Geospatial layers; some require login | Mixed | Candidate — per-dataset review required |
+| LocalBoundaries Nepal | Open Knowledge Nepal | https://localboundries.oknp.org | **CC BY 4.0** | 7 provinces, 77 districts, 755 local levels | Public GeoJSON/TopoJSON download | Candidate for atlas layer (Phase 2 Task 2) |
+| OpenStreetMap | OSM community | https://openstreetmap.org | **ODbL** | Road network, bridge features | Public extracts via Geofabrik/Overpass | Candidate for basemap (review ODbL obligations) |
+| USGS Earthquake Feed | USGS | https://earthquake.usgs.gov/fdsnws/event/1/ | Public domain | Regional seismicity | Live JSON/GeoJSON API | **Already integrated** in Environmental module |
+| DHM Hydrology | Dept. of Hydrology & Meteorology | https://www.dhm.gov.np/request-data | Permission-gated | Rainfall, river, flood | Formal request process | **Not integrated** — obtain permission first |
+| BIPAD Portal | NDRRMA | https://bipadportal.gov.np | Not documented | Road/river/rain watch | Dashboard only; no documented API | **Not integrated** — verify API and terms |
+
+---
+
+## 6. Validation rules
+
+All rules are implemented in `src/registry/validation.ts`.
+
+| Code | Severity | Field | Rule |
+|------|----------|-------|------|
+| `ID_MISSING` | error | id | ID must not be empty. |
+| `ID_FORMAT_INVALID` | error | id | Must match `BW-<CODE>-<NUMBER>`. |
+| `NAME_MISSING` | error | name | Name must not be empty. |
+| `SOURCE_RECORD_ID_MISSING` | error | sourceRecordId | Source ID must be preserved verbatim. |
+| `ADMIN_NO_PROVINCE_OR_DISTRICT` | warning | admin | Neither province nor district recorded. |
+| `ADMIN_PROVINCE_UNKNOWN` | error | admin.province | Province not in Nepal's 7 federal provinces. |
+| `COORDINATE_MISSING` | warning | coordinate | No coordinates available. |
+| `COORDINATE_LAT_INVALID` | error | coordinate.latitude | Not a valid number. |
+| `COORDINATE_LAT_OUT_OF_RANGE` | error | coordinate.latitude | Outside 26.347–30.447°N. |
+| `COORDINATE_LON_INVALID` | error | coordinate.longitude | Not a valid number. |
+| `COORDINATE_LON_OUT_OF_RANGE` | error | coordinate.longitude | Outside 80.058–88.201°E. |
+| `COORDINATE_CRS_UNSUPPORTED` | error | coordinate.crs | Only EPSG:4326 accepted. |
+| `LENGTH_INVALID` | error | lengthM | Must be a positive number of metres. |
+| `LENGTH_UNUSUALLY_LARGE` | warning | lengthM | Exceeds 2 000 m — verify source. |
+| `WIDTH_INVALID` | error | widthM | Must be a positive number of metres. |
+| `SPAN_COUNT_INVALID` | error | spanCount | Must be a positive integer. |
+| `CONSTRUCTION_YEAR_INVALID` | error | constructionYear | Must be 1900–current year. |
+| `CHAINAGE_INVALID` | error | chainageKm | Must be a non-negative number of km. |
+| `PROVENANCE_SOURCE_NAME_MISSING` | error | provenance.sourceName | Required. |
+| `PROVENANCE_SOURCE_URL_MISSING` | error | provenance.sourceUrl | Required. |
+| `PROVENANCE_LICENSE_MISSING` | error | provenance.license | Required before ingestion. |
+| `PROVENANCE_ADAPTER_MISSING` | error | provenance.adapterName | Required for traceability. |
+| `DUPLICATE_ID` | error | id | Each ID must be unique in the registry. |
+| `VERIFIED_RECORD_OVERWRITE_BLOCKED` | error | status | Verified records cannot be silently overwritten. |
+| `MAPPING_EXCEPTION` | error | row | Adapter threw an exception during row mapping. |
+
+> [!IMPORTANT] Records with any `error` diagnostic are **rejected** (not silently discarded). Records with only `warning` diagnostics are **accepted** with status `incomplete`. All diagnostics appear in `IngestionReport.results`.
+
+---
+
+## 7. Import procedure (Open Data Nepal SRN)
+
+> [!WARNING] Do not automate a live HTTP fetch from Open Data Nepal without confirming the download URL from the CKAN API. URLs may rotate without the package ID changing.
+
+1. Visit the CKAN API: `https://opendatanepal.com/api/3/action/package_show?id=be592bda-0117-4b38-b0f7-a5d46b81069e`
+2. Retrieve the CSV resource URL from `result.resources[0].url`.
+3. Download the CSV. Record the download timestamp (UTC).
+4. Parse with a standard CSV parser into `OpenDataNepalSrnRawRow[]` (column headers must match exactly).
+5. Run `runAdapter(openDataNepalSrnAdapter, rows)`.
+6. Inspect the returned `IngestionReport`. Review all rejected and incomplete records before storing.
+7. Do NOT merge records from different sources using name or coordinate similarity alone.
+8. Attribute: "Data sourced from Open Data Nepal under CC BY 4.0 — Government of Nepal, Department of Roads."
+
+---
+
+## 8. Synthetic fixtures
+
+`src/registry/fixtures/syntheticBridges.ts` contains 5 synthetic records for development and testing.
+
+- All have `status: 'fixture-synthetic'` and `license: 'BridgeWatch-Internal-Fixture'`.
+- IDs are prefixed `BW-FIXTURE-*`.
+- **Never display fixture records to end users as real Nepal bridges.**
+- Fixtures are not counted in any "real bridge" statistics in the UI.
+
+---
+
+## 9. Limitations
+
+- The SRN adapter covers main bridges on the Strategic Road Network only (~1,700 records). Local and rural bridges are not covered by this dataset.
+- Width and construction year are absent from the SRN CSV; they remain `null` for all SRN records.
+- Province is inferred from district name via a static lookup table; districts not in the table produce `province: undefined`.
+- Coordinates in the SRN dataset are reported by the source; positional accuracy is not documented.
+- No live HTTP fetching is implemented in this phase; callers must supply pre-downloaded rows.
+- The registry does not contain inspection histories, damage assessments, or safety conclusions.
+- No bridges are merged, combined, or matched across sources without an exact ID match.
+
+---
+
+## 10. Next task
+
+Phase 2, Task 2 will add:
+- Administrative boundary geometry layer (LocalBoundaries Nepal, CC BY 4.0).
+- Bridge Atlas view wiring the registry to a rendered map.
+- Pagination and filtering of the registry table in the UI.
