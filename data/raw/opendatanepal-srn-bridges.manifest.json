@@ -18,6 +18,6 @@
   "retrievedAtUtc": "2026-11-28T12:46:13Z",
   "localRawFile": "data/raw/opendatanepal-srn-bridges.csv",
   "format": "CSV (UTF-8, RFC 4180)",
-  "sizeBytes": 156581,
-  "sha256": "0f2e47892203e6b0bd27c52db60d5ad0e28c3c05190ae14a93f4711377390f83"
+  "sizeBytes": 154872,
+  "sha256": "547b92cebe3bbaab322d0be12610a77b14e8dd40450b528a21b73f26f3c3b53b"
 }

@@ -1,9 +1,8 @@
 # BridgeWatch Bridge Registry — Schema, Sources & Import Guide
 
 **Module:** `src/registry/`  
-**Status:** Phase 2, Task 1 — Data Architecture Foundation  
-**Branch:** `main`  
-**Last updated:** 2026-11-28
+**Status:** Phase 2, Task 2.1 — SRN Ingestion Integrity Hardening
+**Last updated:** 2026-12-01
 
 ---
 
@@ -43,7 +42,7 @@ src/registry/
 
 | Field | Type | Unit | Required | Notes |
 |-------|------|------|----------|-------|
-| `id` | `string` | — | ✓ | Format: `BW-<CODE>-<6-digits>`. Deterministic from (adapter, sourceRecordId). |
+| `id` | `string` | — | ✓ | New IDs losslessly encode the exact adapter code and source record ID; legacy six-digit IDs remain format-valid during migration. |
 | `name` | `string` | — | ✓ | Bridge or river/khola name from source. |
 | `sourceRecordId` | `string` | — | ✓ | Verbatim source record identifier. Never modified. |
 | `admin.province` | `NepalProvince` | — | Recommended | One of 7 federal provinces. |
@@ -131,7 +130,9 @@ All rules are implemented in `src/registry/validation.ts`.
 | `PROVENANCE_SOURCE_URL_MISSING` | error | provenance.sourceUrl | Required. |
 | `PROVENANCE_LICENSE_MISSING` | error | provenance.license | Required before ingestion. |
 | `PROVENANCE_ADAPTER_MISSING` | error | provenance.adapterName | Required for traceability. |
-| `DUPLICATE_ID` | error | id | Each ID must be unique in the registry. |
+| `DUPLICATE_ID` | error | id | Generic adapter runner rejects later duplicate generated IDs and keeps the first result diagnostic-free. |
+| `DUPLICATE_SOURCE_ID` | error | sourceRecordId | SRN ingestion rejects later occurrences of a repeated source ID and traces the retained first row. |
+| `GENERATED_ID_COLLISION` | error | id | Distinct accepted source IDs generated the same ID; the ingestion run is blocked. |
 | `VERIFIED_RECORD_OVERWRITE_BLOCKED` | error | status | Verified records cannot be silently overwritten. |
 | `MAPPING_EXCEPTION` | error | row | Adapter threw an exception during row mapping. |
 
@@ -141,18 +142,20 @@ All rules are implemented in `src/registry/validation.ts`.
 
 ## 7. Import procedure (Open Data Nepal SRN)
 
-The SRN dataset has been verified, downloaded, checksummed, and ingested into
-the repository under `data/`:
+The SRN dataset has been preserved and ingested from the committed raw CSV under
+`data/`. The manifest checksum/size describe the committed LF byte stream.
+On Windows, Git may check the same file out with CRLF; the ingest script hashes
+the LF representation in memory and never rewrites the raw CSV.
 
-- **Raw source:** `data/raw/opendatanepal-srn-bridges.csv` (`156,581` bytes)
+- **Raw source:** `data/raw/opendatanepal-srn-bridges.csv` (`154,872` committed bytes)
 - **Provenance manifest:** `data/raw/opendatanepal-srn-bridges.manifest.json`
-- **SHA-256 checksum:** `0f2e47892203e6b0bd27c52db60d5ad0e28c3c05190ae14a93f4711377390f83`
+- **SHA-256 checksum:** `547b92ce3be3bbaab322d0be12610a77b14e8dd40450b528a21b73f26f3c3b53b`
 - **Retrieved (UTC):** `2026-11-28T12:46:13Z`
 - **CKAN API:** `https://api.opendatanepal.com/api/3/action/package_show?id=be592bda-0117-4b38-b0f7-a5d46b81069e`
 - **Portal URL:** `https://opendatanepal.com/dataset/list-of-main-bridges-of-srn`
 - **Publisher / Organization:** Department of Roads (DoR), Government of Nepal (from SSRN 2015/16)
 - **License:** Creative Commons Attribution (`CC BY 4.0` / `cc-by`, `http://www.opendefinition.org/licenses/cc-by`)
-- **Normalized output:** `data/normalized/srn-bridges.json` (`1,704` unique records)
+- **Normalized output:** `data/normalized/srn-bridges.json` (`1,706` accepted records)
 - **Ingestion report:** `data/normalized/srn-ingestion-report.json`
 
 ### Re-running ingestion
@@ -162,7 +165,7 @@ npm run ingest:srn
 ```
 
 This runs `scripts/ingest-srn.mjs`, which verifies the raw CSV's SHA-256 digest
-against the manifest, parses all rows with `parseStrictCsv`, runs
+and byte size against the manifest before ingestion, parses all rows with `parseStrictCsv`, runs
 `ingestSrnCsv` (reusing `openDataNepalSrnAdapter` and the shared validation
 engine), and deterministically regenerates `data/normalized/srn-bridges.json`
 and `data/normalized/srn-ingestion-report.json`.
@@ -173,9 +176,16 @@ and `data/normalized/srn-ingestion-report.json`.
 |--------|-------|-------|
 | Raw data rows | 1,709 | Excludes 1 header row |
 | Malformed CSV rows | 0 | Strict RFC 4180 parse |
-| Accepted records | 1,704 | Unique `BW-SRN-*` IDs (`1,691` `imported-unverified`, `13` `incomplete`) |
-| Rejected records | 5 | Duplicate `Bridge Identification` codes (`26/H003/003`, `27/H003/004`, `26/F103/001`, `35/F125/001`, `35/F125/003`) |
+| Accepted records | 1,706 | `1,693` `imported-unverified`, `13` `incomplete`; accepted results have no error-level diagnostics |
+| Rejected records | 3 | Later duplicate source IDs (`26/H003/003`, `27/H003/004`, `26/F103/001`); the first occurrence is retained |
 | Incomplete records | 13 | Accepted with `COORDINATE_MISSING` warning (source contains non-numeric placeholders) |
+| Duplicate source records | 3 | Counted among rejected rows; each rejection identifies the first and duplicate data-row positions |
+| Generated-ID collisions | 0 | A distinct-source collision raises `GENERATED_ID_COLLISION` and blocks the run |
+
+The four distinct source records `35/F125/001`, `69/F148/003`, `35/F125/003`,
+and `69/F148/001` are all retained. They formerly shared truncated hash IDs
+with one another. Verified records are guarded by exact generated ID and by
+adapter/source identity, including records that still carry legacy IDs.
 
 Attribution: "Data sourced from Open Data Nepal under CC BY 4.0 — Government of Nepal, Department of Roads."
 

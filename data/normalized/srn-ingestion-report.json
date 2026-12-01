@@ -4,56 +4,32 @@
     "sourceUrl": "https://opendatanepal.com/dataset/list-of-main-bridges-of-srn",
     "license": "CC BY 4.0",
     "sourceUpdatedDate": "2026-06-14T16:36:46.741594",
-    "sha256": "0f2e47892203e6b0bd27c52db60d5ad0e28c3c05190ae14a93f4711377390f83",
+    "sha256": "547b92cebe3bbaab322d0be12610a77b14e8dd40450b528a21b73f26f3c3b53b",
+    "sizeBytes": 154872,
     "retrievedAt": "2026-11-28T12:46:13Z"
   },
   "summary": {
     "rawRowCount": 1709,
     "malformedRowCount": 0,
-    "acceptedCount": 1704,
-    "rejectedCount": 5,
+    "acceptedCount": 1706,
+    "rejectedCount": 3,
     "incompleteCount": 13,
-    "duplicateIdCount": 5,
+    "duplicateSourceCount": 3,
+    "generatedCollisionCount": 0,
     "verifiedOverwriteBlockedCount": 0
   },
   "malformedRows": [],
   "diagnostics": [
     {
       "sourceRecordId": "26/H003/003",
-      "accepted": true,
-      "id": "BW-SRN-270460",
-      "diagnostics": [
-        {
-          "field": "id",
-          "severity": "error",
-          "code": "DUPLICATE_ID",
-          "message": "Bridge ID \"BW-SRN-270460\" appears 2 times in the ingested dataset. Each ID must be unique."
-        }
-      ]
-    },
-    {
-      "sourceRecordId": "26/H003/003",
       "accepted": false,
       "id": null,
       "diagnostics": [
         {
-          "field": "id",
+          "field": "sourceRecordId",
           "severity": "error",
-          "code": "DUPLICATE_ID",
-          "message": "Duplicate Bridge ID \"BW-SRN-270460\" (sourceRecordId \"26/H003/003\") rejected to preserve unique registry keys."
-        }
-      ]
-    },
-    {
-      "sourceRecordId": "27/H003/004",
-      "accepted": true,
-      "id": "BW-SRN-967194",
-      "diagnostics": [
-        {
-          "field": "id",
-          "severity": "error",
-          "code": "DUPLICATE_ID",
-          "message": "Bridge ID \"BW-SRN-967194\" appears 2 times in the ingested dataset. Each ID must be unique."
+          "code": "DUPLICATE_SOURCE_ID",
+          "message": "Duplicate source record ID \"26/H003/003\" at data row 493; the first occurrence at data row 492 was retained."
         }
       ]
     },
@@ -63,23 +39,10 @@
       "id": null,
       "diagnostics": [
         {
-          "field": "id",
+          "field": "sourceRecordId",
           "severity": "error",
-          "code": "DUPLICATE_ID",
-          "message": "Duplicate Bridge ID \"BW-SRN-967194\" (sourceRecordId \"27/H003/004\") rejected to preserve unique registry keys."
-        }
-      ]
-    },
-    {
-      "sourceRecordId": "26/F103/001",
-      "accepted": true,
-      "id": "BW-SRN-903153",
-      "diagnostics": [
-        {
-          "field": "id",
-          "severity": "error",
-          "code": "DUPLICATE_ID",
-          "message": "Bridge ID \"BW-SRN-903153\" appears 2 times in the ingested dataset. Each ID must be unique."
+          "code": "DUPLICATE_SOURCE_ID",
+          "message": "Duplicate source record ID \"27/H003/004\" at data row 495; the first occurrence at data row 494 was retained."
         }
       ]
     },
@@ -89,43 +52,17 @@
       "id": null,
       "diagnostics": [
         {
-          "field": "id",
+          "field": "sourceRecordId",
           "severity": "error",
-          "code": "DUPLICATE_ID",
-          "message": "Duplicate Bridge ID \"BW-SRN-903153\" (sourceRecordId \"26/F103/001\") rejected to preserve unique registry keys."
-        }
-      ]
-    },
-    {
-      "sourceRecordId": "35/F125/001",
-      "accepted": true,
-      "id": "BW-SRN-372951",
-      "diagnostics": [
-        {
-          "field": "id",
-          "severity": "error",
-          "code": "DUPLICATE_ID",
-          "message": "Bridge ID \"BW-SRN-372951\" appears 2 times in the ingested dataset. Each ID must be unique."
-        }
-      ]
-    },
-    {
-      "sourceRecordId": "35/F125/003",
-      "accepted": true,
-      "id": "BW-SRN-372949",
-      "diagnostics": [
-        {
-          "field": "id",
-          "severity": "error",
-          "code": "DUPLICATE_ID",
-          "message": "Bridge ID \"BW-SRN-372949\" appears 2 times in the ingested dataset. Each ID must be unique."
+          "code": "DUPLICATE_SOURCE_ID",
+          "message": "Duplicate source record ID \"26/F103/001\" at data row 840; the first occurrence at data row 839 was retained."
         }
       ]
     },
     {
       "sourceRecordId": "45/F009/001",
       "accepted": true,
-      "id": "BW-SRN-339871",
+      "id": "BW-SRN-00530052004E-00340035002F0046003000300039002F003000300031",
       "diagnostics": [
         {
           "field": "coordinate",
@@ -138,7 +75,7 @@
     {
       "sourceRecordId": "45/F009/002",
       "accepted": true,
-      "id": "BW-SRN-339868",
+      "id": "BW-SRN-00530052004E-00340035002F0046003000300039002F003000300032",
       "diagnostics": [
         {
           "field": "coordinate",
@@ -151,7 +88,7 @@
     {
       "sourceRecordId": "45/F009/003",
       "accepted": true,
-      "id": "BW-SRN-339869",
+      "id": "BW-SRN-00530052004E-00340035002F0046003000300039002F003000300033",
       "diagnostics": [
         {
           "field": "coordinate",
@@ -164,7 +101,7 @@
     {
       "sourceRecordId": "40/F036/003",
       "accepted": true,
-      "id": "BW-SRN-586068",
+      "id": "BW-SRN-00530052004E-00340030002F0046003000330036002F003000300033",
       "diagnostics": [
         {
           "field": "coordinate",
@@ -177,7 +114,7 @@
     {
       "sourceRecordId": "40/F128/003",
       "accepted": true,
-      "id": "BW-SRN-163450",
+      "id": "BW-SRN-00530052004E-00340030002F0046003100320038002F003000300033",
       "diagnostics": [
         {
           "field": "coordinate",
@@ -190,7 +127,7 @@
     {
       "sourceRecordId": "44/F134/001",
       "accepted": true,
-      "id": "BW-SRN-976977",
+      "id": "BW-SRN-00530052004E-00340034002F0046003100330034002F003000300031",
       "diagnostics": [
         {
           "field": "coordinate",
@@ -203,7 +140,7 @@
     {
       "sourceRecordId": "47/F137/002",
       "accepted": true,
-      "id": "BW-SRN-932530",
+      "id": "BW-SRN-00530052004E-00340037002F0046003100330037002F003000300032",
       "diagnostics": [
         {
           "field": "coordinate",
@@ -216,7 +153,7 @@
     {
       "sourceRecordId": "40/F163/003",
       "accepted": true,
-      "id": "BW-SRN-405621",
+      "id": "BW-SRN-00530052004E-00340030002F0046003100360033002F003000300033",
       "diagnostics": [
         {
           "field": "coordinate",
@@ -229,7 +166,7 @@
     {
       "sourceRecordId": "40/F163/004",
       "accepted": true,
-      "id": "BW-SRN-405618",
+      "id": "BW-SRN-00530052004E-00340030002F0046003100360033002F003000300034",
       "diagnostics": [
         {
           "field": "coordinate",
@@ -242,7 +179,7 @@
     {
       "sourceRecordId": "40/F163/005",
       "accepted": true,
-      "id": "BW-SRN-405619",
+      "id": "BW-SRN-00530052004E-00340030002F0046003100360033002F003000300035",
       "diagnostics": [
         {
           "field": "coordinate",
@@ -255,7 +192,7 @@
     {
       "sourceRecordId": "40/F163/006",
       "accepted": true,
-      "id": "BW-SRN-405616",
+      "id": "BW-SRN-00530052004E-00340030002F0046003100360033002F003000300036",
       "diagnostics": [
         {
           "field": "coordinate",
@@ -268,7 +205,7 @@
     {
       "sourceRecordId": "45/F191/004",
       "accepted": true,
-      "id": "BW-SRN-643258",
+      "id": "BW-SRN-00530052004E-00340035002F0046003100390031002F003000300034",
       "diagnostics": [
         {
           "field": "coordinate",
@@ -281,39 +218,13 @@
     {
       "sourceRecordId": "44/F194/001",
       "accepted": true,
-      "id": "BW-SRN-341787",
+      "id": "BW-SRN-00530052004E-00340034002F0046003100390034002F003000300031",
       "diagnostics": [
         {
           "field": "coordinate",
           "severity": "warning",
           "code": "COORDINATE_MISSING",
           "message": "No coordinates are available for this bridge."
-        }
-      ]
-    },
-    {
-      "sourceRecordId": "69/F148/001",
-      "accepted": false,
-      "id": null,
-      "diagnostics": [
-        {
-          "field": "id",
-          "severity": "error",
-          "code": "DUPLICATE_ID",
-          "message": "Duplicate Bridge ID \"BW-SRN-372949\" (sourceRecordId \"69/F148/001\") rejected to preserve unique registry keys."
-        }
-      ]
-    },
-    {
-      "sourceRecordId": "69/F148/003",
-      "accepted": false,
-      "id": null,
-      "diagnostics": [
-        {
-          "field": "id",
-          "severity": "error",
-          "code": "DUPLICATE_ID",
-          "message": "Duplicate Bridge ID \"BW-SRN-372951\" (sourceRecordId \"69/F148/003\") rejected to preserve unique registry keys."
         }
       ]
     }
