@@ -42,7 +42,7 @@ import type { ValidationDiagnostic } from '../registry/types';
 
 function makeValidRecord(overrides: Partial<BridgeInventoryRecord> = {}): BridgeInventoryRecord {
   return {
-    id: 'BW-SRN-123456',
+    id: generateBridgeId('SRN', 'TEST-001'),
     name: 'Test Bagmati Bridge',
     sourceRecordId: 'TEST-001',
     admin: { province: 'Bagmati', district: 'Makwanpur' },
@@ -214,7 +214,11 @@ describe('ID generator', () => {
 
   it('15c. generated ID matches expected format', () => {
     const id = generateBridgeId('SRN', 'some-record-id');
-    expect(id).toMatch(/^BW-SRN-\d{6}$/);
+    expect(id).toMatch(/^BW-SRN-[0-9A-F]+-[0-9A-F]+$/);
+  });
+
+  it('15d. preserves identity when adapter codes normalize to the same display code', () => {
+    expect(generateBridgeId('S-RN', 'record')).not.toBe(generateBridgeId('SRN', 'record'));
   });
 });
 

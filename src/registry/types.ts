@@ -137,8 +137,7 @@ export interface RegistryRecordProvenance {
 export interface BridgeInventoryRecord {
   // ---- Identity -----------------------------------------------------------
   /**
-   * Stable BridgeWatch identifier.  Format: BW-<uppercase-source-code>-<padded-seq>.
-   * Generated deterministically from (adapterName + sourceRecordId).
+   * Stable BridgeWatch identifier. Losslessly encodes (adapterCode, sourceRecordId).
    * Never re-use a retired ID; mark deleted records as archived instead.
    */
   id: string;

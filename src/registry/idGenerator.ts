@@ -1,42 +1,24 @@
 /**
  * BridgeWatch Nepal Bridge Registry — Deterministic ID Generator
  *
- * Produces stable, unique BridgeWatch IDs from (adapterCode, sourceRecordId).
- * The same inputs always produce the same output, making repeated imports
- * idempotent without a database sequence.
- *
- * Format: BW-<ADAPTER_CODE>-<6-DIGIT-HASH>
- *
- * This is NOT a cryptographic hash — it is a deterministic integer fingerprint
- * sufficient to avoid collisions within a single adapter's namespace.
+ * IDs encode both input strings losslessly as UTF-16 code units. Unlike a
+ * fixed-width hash, this encoding cannot collapse distinct source identities.
  *
  * @module registry/idGenerator
  */
 
-/**
- * DJB2 hash: fast, deterministic, good distribution for short strings.
- * Returns a non-negative integer.
- */
-function djb2(str: string): number {
-  let hash = 5381;
-  for (let i = 0; i < str.length; i++) {
-    // hash * 33 + charCode
-    hash = ((hash << 5) + hash) ^ str.charCodeAt(i);
+function encodeCodeUnits(value: string): string {
+  let encoded = '';
+  for (let i = 0; i < value.length; i++) {
+    encoded += value.charCodeAt(i).toString(16).padStart(4, '0');
   }
-  // Ensure non-negative 32-bit integer
-  return hash >>> 0;
+  return encoded.toUpperCase();
 }
 
 /**
- * Generate a deterministic BridgeWatch ID.
- *
- * @param adapterCode  Short uppercase code for the source adapter (e.g. 'SRN', 'FIXTURE').
- * @param sourceRecordId  Original ID from the source dataset.
- * @returns  Stable ID string in the form `BW-SRN-004721`.
+ * Generate a deterministic BridgeWatch ID from the exact adapter and source IDs.
  */
 export function generateBridgeId(adapterCode: string, sourceRecordId: string): string {
-  const code = adapterCode.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const hash = djb2(`${code}:${sourceRecordId}`);
-  const padded = String(hash % 1_000_000).padStart(6, '0');
-  return `BW-${code}-${padded}`;
+  const displayCode = adapterCode.toUpperCase().replace(/[^A-Z0-9]/g, '') || 'SOURCE';
+  return `BW-${displayCode}-${encodeCodeUnits(adapterCode)}-${encodeCodeUnits(sourceRecordId)}`;
 }

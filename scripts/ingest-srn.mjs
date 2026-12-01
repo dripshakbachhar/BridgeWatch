@@ -30,12 +30,19 @@ const outReportPath = path.join(outDir, 'srn-ingestion-report.json');
 
 const csvBuffer = fs.readFileSync(rawCsvPath);
 const csvText = csvBuffer.toString('utf8');
-const actualSha256 = crypto.createHash('sha256').update(csvBuffer).digest('hex');
+// Git may check this text file out with CRLF on Windows; hash its committed LF bytes in memory.
+const committedCsvBytes = Buffer.from(csvText.replace(/\r\n/g, '\n'), 'utf8');
+const actualSha256 = crypto.createHash('sha256').update(committedCsvBytes).digest('hex');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
-if (manifest.sha256 && manifest.sha256 !== actualSha256) {
+if (manifest.sha256 !== actualSha256) {
   throw new Error(
     `SHA-256 mismatch for ${rawCsvPath}: expected ${manifest.sha256}, got ${actualSha256}`
+  );
+}
+if (manifest.sizeBytes !== committedCsvBytes.length) {
+  throw new Error(
+    `Byte-size mismatch for ${rawCsvPath}: expected ${manifest.sizeBytes}, got ${committedCsvBytes.length}`
   );
 }
 
@@ -56,6 +63,7 @@ try {
     ingestedAt: deterministicIngestedAt,
     sourceUpdatedDate: manifest.metadataModified ?? null,
     sha256: actualSha256,
+    sizeBytes: committedCsvBytes.length,
     retrievedAt: manifest.retrievedAtUtc,
   });
 

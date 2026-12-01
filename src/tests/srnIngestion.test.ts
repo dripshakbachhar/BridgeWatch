@@ -15,8 +15,18 @@
 
 import { describe, it, expect } from 'vitest';
 import { parseStrictCsv } from '../registry/csv';
-import { ingestSrnCsv, SRN_REQUIRED_HEADERS } from '../registry/ingestSrn';
-import type { BridgeInventoryRecord, ValidationDiagnostic } from '../registry/types';
+import { openDataNepalSrnAdapter } from '../registry/adapters/openDataNepalSrn';
+import {
+  assertNoGeneratedIdCollisions,
+  GeneratedIdCollisionError,
+  ingestSrnCsv,
+  SRN_REQUIRED_HEADERS,
+} from '../registry/ingestSrn';
+import type {
+  BridgeInventoryRecord,
+  RecordValidationResult,
+  ValidationDiagnostic,
+} from '../registry/types';
 import rawCsvText from '../../data/raw/opendatanepal-srn-bridges.csv?raw';
 import manifest from '../../data/raw/opendatanepal-srn-bridges.manifest.json';
 import storedRecords from '../../data/normalized/srn-bridges.json';
@@ -143,9 +153,63 @@ describe('SRN Ingestion Pipeline', () => {
     expect(out.summary.rawRowCount).toBe(2);
     expect(out.summary.acceptedCount).toBe(1);
     expect(out.summary.rejectedCount).toBe(1);
-    expect(out.summary.duplicateIdCount).toBe(1);
+    expect(out.summary.duplicateSourceCount).toBe(1);
+    expect(out.summary.generatedCollisionCount).toBe(0);
     expect(out.records).toHaveLength(1);
     expect(out.records[0].name).toBe('First Bridge');
+    expect(out.report.results[0].diagnostics.filter((d) => d.severity === 'error')).toHaveLength(0);
+    expect(out.report.results[1].diagnostics[0].code).toBe('DUPLICATE_SOURCE_ID');
+    expect(out.report.results[1].diagnostics[0].message).toContain('data row 1 was retained');
+  });
+
+  it('blocks ingestion when one generated ID maps to distinct source IDs', () => {
+    const first = openDataNepalSrnAdapter.mapRow({
+      'Bridge Identification': 'SOURCE-A',
+      'Name of Bridge/Khola': 'First',
+      District: 'Jhapa',
+      Chainage: '0+000',
+      'No of Spans': '1',
+      'Type of Bridge': 'RCC',
+      'Bridge Length': '10',
+      Latitude: '26.6',
+      Longitude: '88.1',
+    }, 0);
+    const second: BridgeInventoryRecord = {
+      ...openDataNepalSrnAdapter.mapRow({
+        'Bridge Identification': 'SOURCE-B',
+        'Name of Bridge/Khola': 'Second',
+        District: 'Jhapa',
+        Chainage: '0+000',
+        'No of Spans': '1',
+        'Type of Bridge': 'RCC',
+        'Bridge Length': '10',
+        Latitude: '26.6',
+        Longitude: '88.1',
+      }, 1),
+      id: first.id,
+    };
+    const results: RecordValidationResult[] = [first, second].map((record) => ({
+      sourceRecordId: record.sourceRecordId,
+      accepted: true,
+      record,
+      diagnostics: [],
+    }));
+
+    let caught: unknown;
+    try {
+      assertNoGeneratedIdCollisions(results);
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toBeInstanceOf(GeneratedIdCollisionError);
+    if (caught instanceof GeneratedIdCollisionError) {
+      expect(caught.diagnostic.code).toBe('GENERATED_ID_COLLISION');
+      expect(caught.diagnostic.severity).toBe('error');
+      expect(caught.diagnostic.message).toContain('Ingestion is blocked');
+      expect(caught.diagnostic.message).toContain('SOURCE-A');
+      expect(caught.diagnostic.message).toContain('SOURCE-B');
+    }
   });
 
   it('blocks silent overwrites of verified records', () => {
@@ -172,6 +236,30 @@ describe('SRN Ingestion Pipeline', () => {
     expect(second.records[0].name).toBe('Mechi Verified');
     expect(second.records[0].status).toBe('verified');
     expect(second.records[0].lengthM).toBe(583);
+  });
+
+  it('protects verified records using source identity after a legacy ID migration', () => {
+    const csv = [
+      SAMPLE_HEADER,
+      '04/H001/001,0+000,Mechi Updated,RCC,600.00,20,Jhapa,26.644,88.169',
+    ].join('\n');
+    const incoming = ingestSrnCsv(csv, { ingestedAt: 1_700_000_000_000 }).records[0];
+    const legacyVerified: BridgeInventoryRecord = {
+      ...incoming,
+      id: 'BW-SRN-372951',
+      name: 'Mechi Verified',
+      status: 'verified',
+    };
+
+    const outcome = ingestSrnCsv(csv, {
+      ingestedAt: 1_700_000_001_000,
+      existingRecords: [legacyVerified],
+    });
+
+    expect(outcome.summary.verifiedOverwriteBlockedCount).toBe(1);
+    expect(outcome.summary.acceptedCount).toBe(0);
+    expect(outcome.summary.rejectedCount).toBe(1);
+    expect(outcome.records[0]).toEqual(legacyVerified);
   });
 
   it('produces identical deterministic output on repeated imports', () => {
@@ -205,29 +293,57 @@ describe('SRN Ingestion Pipeline', () => {
 
 describe('Preserved Open Data Nepal SRN Dataset', () => {
   it('verifies SHA-256 checksum, record counts, and deterministic normalized output', async () => {
-    const encoded = new TextEncoder().encode(rawCsvText);
+    const committedCsvText = rawCsvText.replace(/\r\n/g, '\n');
+    const encoded = new TextEncoder().encode(committedCsvText);
     const digest = await crypto.subtle.digest('SHA-256', encoded);
     const sha256 = Array.from(new Uint8Array(digest))
       .map((b) => b.toString(16).padStart(2, '0'))
       .join('');
 
+    expect(encoded.length).toBe(manifest.sizeBytes);
     expect(sha256).toBe(manifest.sha256);
+    expect(manifest.sizeBytes).toBe(154872);
+    expect(manifest.sha256).toBe('547b92cebe3bbaab322d0be12610a77b14e8dd40450b528a21b73f26f3c3b53b');
 
     const outcome = ingestSrnCsv(rawCsvText, {
       ingestedAt: Date.parse(manifest.retrievedAtUtc),
       sourceUpdatedDate: manifest.metadataModified,
       sha256,
+      sizeBytes: encoded.length,
       retrievedAt: manifest.retrievedAtUtc,
     });
 
+    expect(outcome.sourceMetadata.sha256).toBe(manifest.sha256);
+    expect(outcome.sourceMetadata.sizeBytes).toBe(manifest.sizeBytes);
     expect(outcome.summary.rawRowCount).toBe(1709);
     expect(outcome.summary.malformedRowCount).toBe(0);
-    expect(outcome.summary.acceptedCount).toBe(1704);
-    expect(outcome.summary.rejectedCount).toBe(5);
+    expect(outcome.summary.acceptedCount).toBe(1706);
+    expect(outcome.summary.rejectedCount).toBe(3);
     expect(outcome.summary.incompleteCount).toBe(13);
-    expect(outcome.summary.duplicateIdCount).toBe(5);
+    expect(outcome.summary.duplicateSourceCount).toBe(3);
+    expect(outcome.summary.generatedCollisionCount).toBe(0);
+    expect(outcome.summary.acceptedCount + outcome.summary.rejectedCount).toBe(
+      outcome.summary.rawRowCount
+    );
+    expect(outcome.report.acceptedCount).toBe(outcome.summary.acceptedCount);
+    expect(outcome.report.rejectedCount).toBe(outcome.summary.rejectedCount);
+    expect(
+      outcome.report.results
+        .filter((result) => result.accepted)
+        .flatMap((result) => result.diagnostics)
+        .filter((diagnostic) => diagnostic.severity === 'error')
+    ).toHaveLength(0);
 
-    expect(storedRecords).toHaveLength(1704);
+    const requiredSourceIds = ['35/F125/001', '69/F148/003', '35/F125/003', '69/F148/001'];
+    const survivingSources = outcome.records.filter((record) =>
+      requiredSourceIds.includes(record.sourceRecordId)
+    );
+    expect(survivingSources.map((record) => record.sourceRecordId).sort()).toEqual(
+      requiredSourceIds.slice().sort()
+    );
+    expect(new Set(survivingSources.map((record) => record.id)).size).toBe(4);
+
+    expect(storedRecords).toHaveLength(1706);
     expect(JSON.stringify(outcome.records)).toBe(JSON.stringify(storedRecords));
   });
 });

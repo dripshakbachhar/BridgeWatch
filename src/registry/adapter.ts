@@ -17,7 +17,7 @@
  * @module registry/adapter
  */
 
-import { validateBridgeRecord, detectDuplicateIds } from './validation';
+import { validateBridgeRecord } from './validation';
 import type { BridgeInventoryRecord, IngestionReport, RecordValidationResult } from './types';
 
 // ---------------------------------------------------------------------------
@@ -33,6 +33,11 @@ export interface SourceAdapter<RawRow> {
   mapRow(row: RawRow, index: number): BridgeInventoryRecord;
 }
 
+export interface RunAdapterOptions {
+  /** Defer identity-aware duplicate handling to the source-specific ingestion layer. */
+  detectDuplicateIds?: boolean;
+}
+
 // ---------------------------------------------------------------------------
 // Runner
 // ---------------------------------------------------------------------------
@@ -41,7 +46,7 @@ export interface SourceAdapter<RawRow> {
  * Run an adapter over a list of raw rows.
  *
  * - Validates each record after mapping.
- * - Runs duplicate-ID detection across all accepted records.
+ * - Rejects later duplicate IDs by default, leaving the first occurrence clean.
  * - Returns a complete, immutable IngestionReport.
  *
  * Records with only warnings are accepted with status 'incomplete'.
@@ -49,12 +54,11 @@ export interface SourceAdapter<RawRow> {
  */
 export function runAdapter<RawRow>(
   adapter: SourceAdapter<RawRow>,
-  rows: RawRow[]
+  rows: RawRow[],
+  options: RunAdapterOptions = {}
 ): IngestionReport {
   const runAt = Date.now();
   const results: RecordValidationResult[] = [];
-  const accepted: BridgeInventoryRecord[] = [];
-
   for (let i = 0; i < rows.length; i++) {
     let record: BridgeInventoryRecord;
     try {
@@ -90,21 +94,27 @@ export function runAdapter<RawRow>(
     }
 
     results.push(validation);
-    if (validation.accepted && validation.record) {
-      accepted.push(validation.record);
-    }
   }
 
-  // Duplicate ID detection across all accepted records
-  const dupDiags = detectDuplicateIds(accepted);
-  if (dupDiags.length > 0) {
-    // Attach duplicate diagnostics to the first result that carries each duplicated ID
-    for (const diag of dupDiags) {
-      const result = results.find(
-        (r) => r.record?.id === diag.message.match(/"([^"]+)"/)?.[1]
-      );
-      if (result) {
-        result.diagnostics.push(diag);
+  if (options.detectDuplicateIds !== false) {
+    const seenIds = new Set<string>();
+    for (const result of results) {
+      if (!result.accepted || !result.record) {
+        continue;
+      }
+
+      if (seenIds.has(result.record.id)) {
+        const duplicateId = result.record.id;
+        result.accepted = false;
+        result.record = null;
+        result.diagnostics.push({
+          field: 'id',
+          severity: 'error',
+          code: 'DUPLICATE_ID',
+          message: `Duplicate Bridge ID "${duplicateId}" rejected; the first occurrence was retained.`,
+        });
+      } else {
+        seenIds.add(result.record.id);
       }
     }
   }
