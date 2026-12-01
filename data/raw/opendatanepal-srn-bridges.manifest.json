@@ -1,0 +1,23 @@
+{
+  "datasetTitle": "Comprehensive List of Main Bridges in the Strategic Road Network (SRN) of Nepal",
+  "ckanPackageId": "be592bda-0117-4b38-b0f7-a5d46b81069e",
+  "ckanPackageSlug": "list-of-main-bridges-of-srn",
+  "ckanResourceId": "16b74823-bb68-4ab2-88d0-1ed545c1a08c",
+  "portalUrl": "https://opendatanepal.com/dataset/list-of-main-bridges-of-srn",
+  "ckanApiUrl": "https://api.opendatanepal.com/api/3/action/package_show?id=be592bda-0117-4b38-b0f7-a5d46b81069e",
+  "resourceDownloadUrl": "https://api.opendatanepal.com/dataset/be592bda-0117-4b38-b0f7-a5d46b81069e/resource/16b74823-bb68-4ab2-88d0-1ed545c1a08c/download/tmpdsj1byd2.csv",
+  "publisher": "Department of Roads (DoR), Government of Nepal",
+  "aggregator": "Open Data Nepal (Open Knowledge Nepal)",
+  "originalSourceNote": "Harvested from DoR Road Network Data portal (http://dor.gov.np/home/page/ssrn-2015-16)",
+  "licenseId": "cc-by",
+  "licenseTitle": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "licenseUrl": "http://www.opendefinition.org/licenses/cc-by",
+  "metadataCreated": "2025-07-18T16:03:45.555718",
+  "metadataModified": "2026-06-14T16:36:46.741594",
+  "resourceLastModified": "2025-07-18T16:03:47.853796",
+  "retrievedAtUtc": "2026-11-28T12:46:13Z",
+  "localRawFile": "data/raw/opendatanepal-srn-bridges.csv",
+  "format": "CSV (UTF-8, RFC 4180)",
+  "sizeBytes": 156581,
+  "sha256": "0f2e47892203e6b0bd27c52db60d5ad0e28c3c05190ae14a93f4711377390f83"
+}
