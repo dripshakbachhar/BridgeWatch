@@ -5,9 +5,6 @@ import {
   calculateBeamResponse,
   validateBeamInput,
   type MovingLoadEnvelope,
-  calculateBeamResponse,
-  validateBeamInput,
-  type MovingLoadEnvelope,
   type BeamResponse,
   type SimplySupportedBeamInput,
 } from '../../engineering/beam';
@@ -225,7 +222,6 @@ export default function BeamSimulatorView({ selectedRecordId }: BeamSimulatorVie
     const report = {
       reportType: 'BridgeWatch illustrative Euler-Bernoulli beam simulation',
       reportSchemaVersion: 2,
-      reportSchemaVersion: 1,
       generatedAtUtc: new Date().toISOString(),
       reproducibility: 'Re-run the recorded SI inputs with this model version to reproduce results.',
       selectedBridgeContext: {
@@ -244,12 +240,6 @@ export default function BeamSimulatorView({ selectedRecordId }: BeamSimulatorVie
           'Ideal simple supports; downward point loads and full-span uniform load are static',
           'Point-load and uniform-load effects are superposed using closed-form Euler–Bernoulli solutions',
           'Moment maximum is found from shear-zero points and load discontinuities; deflection maximum is found by solving the analytical slope root',
-        ],
-        equations:
-          'R_A = ΣP_i(L-a_i)/L + qL/2; R_B = ΣP_i a_i/L + qL/2; V(x)=R_A-qx-ΣP_i·H(x-a_i); M(x)=R_Ax-qx²/2-ΣP_i·max(0,x-a_i). Deflection is the superposition of closed-form simply-supported point-load and full-span UDL solutions.',
-          'Ideal simple supports; point load and full-span uniform load are static',
-          'Point-load and uniform-load effects are superposed analytically',
-          'Extrema are evaluated on a 1,000-interval span grid; location resolution is 0.001 times the span',
         ],
         equations:
           'R_A = ΣP_i(L-a_i)/L + qL/2; R_B = ΣP_i a_i/L + qL/2; V(x)=R_A-qx-ΣP_i·H(x-a_i); M(x)=R_Ax-qx²/2-ΣP_i·max(0,x-a_i). Deflection is the superposition of closed-form simply-supported point-load and full-span UDL solutions.',
@@ -290,8 +280,6 @@ export default function BeamSimulatorView({ selectedRecordId }: BeamSimulatorVie
         result: movingLoad.envelope,
         errors: movingLoad.errors,
       },
-      safetyNotice:
-        'Educational and engineering research model only. Moving loads are quasi-static and do not include vehicle dynamics, impact, fatigue, or calibrated bridge properties. Not a calibrated bridge digital twin, inspection, safety verdict, or design certification.',
       safetyNotice:
         'Educational and engineering research model only. Moving loads are quasi-static and do not include vehicle dynamics, impact, fatigue, or calibrated bridge properties. Not a calibrated bridge digital twin, inspection, safety verdict, or design certification.',
     };
@@ -612,8 +600,6 @@ export default function BeamSimulatorView({ selectedRecordId }: BeamSimulatorVie
           <li>One or more downward point loads and a downward full-span uniform load are static and superposed.</li>
           <li>Response curves are sampled for display. Maximum moment is evaluated at load discontinuities and zero-shear locations; maximum deflection is found from the analytical slope root.</li>
           <li>The moving axle envelope is quasi-static, uses a configurable vehicle-position step and a 200-interval spatial grid, and has no dynamic amplification, impact, or fatigue model.</li>
-          <li>One downward point load at x = a and a downward uniform load over the full span; both are static and superposed.</li>
-          <li>Analytical closed-form response equations are sampled at 1,000 equal span intervals; reported maximum locations have grid resolution of 0.001L.</li>
           <li>The 3D beam is illustrative and not calibrated to the selected SRN bridge; its visual vertical displacement is exaggerated by the disclosed scale.</li>
           <li>This research/educational tool is not an inspection, professional structural assessment, safety verdict or design certification.</li>
         </ul>

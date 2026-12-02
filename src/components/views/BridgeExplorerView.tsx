@@ -55,17 +55,6 @@ export default function BridgeExplorerView({
     [matches]
   );
   const markerRecords = matchedCoordinates;
-  const markerRecords = useMemo(() => {
-    const limited = matchedCoordinates.slice(0, MARKER_LIMIT);
-    if (
-      selectedRecord.coordinate &&
-      matches.some((record) => record.sourceRecordId === selectedRecord.sourceRecordId) &&
-      !limited.some((record) => record.sourceRecordId === selectedRecord.sourceRecordId)
-    ) {
-      return [...limited, selectedRecord];
-    }
-    return limited;
-  }, [matchedCoordinates, matches, selectedRecord]);
   const searchResults = matches.slice(0, 12);
 
   function updateProvince(value: string): void {

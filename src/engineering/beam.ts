@@ -134,27 +134,6 @@ export function validateBeamInput(
     }
   }
 
-  if (!isFiniteNumber(input.pointLoadN) || input.pointLoadN < 0) {
-    errors.push({
-      field: 'pointLoadN',
-      message: 'Point load must be a finite, non-negative number.',
-    });
-  }
-  if (!isFiniteNumber(input.pointLoadPositionM)) {
-    errors.push({
-      field: 'pointLoadPositionM',
-      message: 'Point-load position must be a finite number.',
-    });
-  } else if (
-    isFiniteNumber(input.spanM) &&
-    (input.pointLoadPositionM < 0 || input.pointLoadPositionM > input.spanM)
-  ) {
-    errors.push({
-      field: 'pointLoadPositionM',
-      message: 'Point-load position must be within the span.',
-    });
-  }
-
   if (!isFiniteNumber(input.uniformLoadNPerM) || input.uniformLoadNPerM < 0) {
     errors.push({
       field: 'uniformLoadNPerM',
@@ -288,45 +267,6 @@ function evaluateAt(
       xM *
       (input.spanM ** 3 - 2 * input.spanM * xM * xM + xM ** 3)) /
     (24 * input.elasticModulusPa * input.momentOfInertiaM4);
-function evaluateAt(
-  input: SimplySupportedBeamInput,
-  xM: number,
-  leftSideOfPointLoad = false,
-): BeamSample {
-  const pointLoads = getPointLoads(input);
-  const { leftReactionN } = reactionsFor(input);
-  const appliedLoads = pointLoads.filter(
-    (load) => xM > load.positionM || (xM === load.positionM && !leftSideOfPointLoad),
-  );
-  const shearForceN =
-    leftReactionN -
-    input.uniformLoadNPerM * xM -
-    appliedLoads.reduce((sum, load) => sum + load.loadN, 0);
-  const bendingMomentNm =
-    leftReactionN * xM -
-    (input.uniformLoadNPerM * xM * xM) / 2 -
-    pointLoads.reduce(
-      (sum, load) =>
-        sum + (xM >= load.positionM ? load.loadN * (xM - load.positionM) : 0),
-      0,
-    );
-  const pointLoadDeflectionM = pointLoads.reduce(
-    (sum, load) =>
-      sum +
-      pointLoadDeflection(
-        load,
-        input.spanM,
-        input.elasticModulusPa,
-        input.momentOfInertiaM4,
-        xM,
-      ),
-    0,
-  );
-  const uniformLoadDeflectionM =
-    (input.uniformLoadNPerM *
-      xM *
-      (input.spanM ** 3 - 2 * input.spanM * xM * xM + xM ** 3)) /
-    (24 * input.elasticModulusPa * input.momentOfInertiaM4);
 
   return {
     xM,
@@ -383,9 +323,6 @@ function momentExtremaPositions(input: SimplySupportedBeamInput): number[] {
 export function calculateBeamResponse(
   input: SimplySupportedBeamInput,
   sampleCount = 1000,
-export function calculateBeamResponse(
-  input: SimplySupportedBeamInput,
-  sampleCount = 1000,
 ): BeamResponse {
   const errors = validateBeamInput(input);
   if (errors.length > 0) {
@@ -398,14 +335,6 @@ export function calculateBeamResponse(
   const { leftReactionN, rightReactionN } = reactionsFor(input);
   const pointLoads = getPointLoads(input);
   const positions = new Set<number>(pointLoads.map((load) => load.positionM));
-  const leftReactionN =
-    (input.pointLoadN * (input.spanM - input.pointLoadPositionM)) /
-      input.spanM +
-    (input.uniformLoadNPerM * input.spanM) / 2;
-  const rightReactionN =
-    (input.pointLoadN * input.pointLoadPositionM) / input.spanM +
-    (input.uniformLoadNPerM * input.spanM) / 2;
-  const positions = new Set<number>([input.pointLoadPositionM]);
   for (let index = 0; index <= sampleCount; index++) {
     positions.add((input.spanM * index) / sampleCount);
   }
@@ -414,7 +343,6 @@ export function calculateBeamResponse(
   const samples: BeamSample[] = [];
   for (const xM of orderedPositions) {
     if (pointLoads.some((load) => load.positionM === xM)) {
-    if (input.pointLoadN > 0 && xM === input.pointLoadPositionM) {
       samples.push(evaluateAt(input, xM, true));
       samples.push(evaluateAt(input, xM));
     } else {
@@ -435,30 +363,12 @@ export function calculateBeamResponse(
     momentCandidates[0],
   );
   const maximumAbsoluteDeflectionM = Math.abs(deflectionCandidate.deflectionM);
-  let maximumAbsoluteDeflectionM = 0;
-  let maximumAbsoluteDeflectionPositionM = 0;
-  let maximumAbsoluteMomentNm = 0;
-  let maximumAbsoluteMomentPositionM = 0;
-  for (const sample of samples) {
-    const absoluteDeflection = Math.abs(sample.deflectionM);
-    if (absoluteDeflection > maximumAbsoluteDeflectionM) {
-      maximumAbsoluteDeflectionM = absoluteDeflection;
-      maximumAbsoluteDeflectionPositionM = sample.xM;
-    }
-
-    const absoluteMoment = Math.abs(sample.bendingMomentNm);
-    if (absoluteMoment > maximumAbsoluteMomentNm) {
-      maximumAbsoluteMomentNm = absoluteMoment;
-      maximumAbsoluteMomentPositionM = sample.xM;
-    }
-  }
 
   const numericResults = [
     leftReactionN,
     rightReactionN,
     maximumAbsoluteDeflectionM,
     maximumAbsoluteMomentSample.bendingMomentNm,
-    maximumAbsoluteMomentNm,
     ...samples.flatMap((sample) => [
       sample.shearForceN,
       sample.bendingMomentNm,
@@ -474,7 +384,6 @@ export function calculateBeamResponse(
       ...input,
       additionalPointLoads: input.additionalPointLoads?.map((load) => ({ ...load })),
     },
-    input: { ...input },
     leftReactionN,
     rightReactionN,
     samples,
@@ -613,8 +522,5 @@ export function calculateMovingLoadEnvelope(
     maximumAbsoluteMomentPositionM: maximumMomentSample.xM,
     maximumAbsoluteDeflectionM: maximumDeflectionSample.maximumAbsoluteDeflectionM,
     maximumAbsoluteDeflectionPositionM: maximumDeflectionSample.xM,
-    maximumAbsoluteDeflectionPositionM,
-    maximumAbsoluteMomentNm,
-    maximumAbsoluteMomentPositionM,
   };
 }
