@@ -5,6 +5,7 @@ export type PlatformSection =
   | 'simulator'
   | 'monitoring'
   | 'environmental'
+  | 'projects'
   | 'condition'
   | 'deterioration'
   | 'maintenance'
@@ -30,6 +31,16 @@ export interface SectionMeta {
   targetSources?: string[];
 }
 
+export const PRIMARY_NAVIGATION: PlatformSection[] = [
+  'overview',
+  'atlas',
+  'registry',
+  'simulator',
+  'environmental',
+  'projects',
+  'research',
+];
+
 export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
   overview: {
     id: 'overview',
@@ -43,7 +54,7 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
   },
   atlas: {
     id: 'atlas',
-    label: 'Bridge Atlas',
+    label: 'National Bridge Intelligence',
     category: 'operations',
     status: 'source-data',
     statusLabel: 'Source locations · unverified',
@@ -58,7 +69,7 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
   },
   registry: {
     id: 'registry',
-    label: 'Bridge Registry',
+    label: 'Bridge Workspace',
     category: 'operations',
     status: 'source-data',
     statusLabel: 'Historical source snapshot',
@@ -72,7 +83,7 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
   },
   simulator: {
     id: 'simulator',
-    label: 'Beam Simulator',
+    label: '3D Structural Simulator',
     category: 'core',
     status: 'engineering-model',
     statusLabel: 'Illustrative analytical model',
@@ -96,13 +107,23 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
   },
   environmental: {
     id: 'environmental',
-    label: 'Environmental Intelligence',
+    label: 'Events & Hazards',
     category: 'analysis',
     status: 'external-feed',
-    statusLabel: 'External Feed Active',
-    tagline: 'Regional Seismicity & Hydro-Meteorology',
+    statusLabel: 'USGS earthquake feed',
+    tagline: 'Regional Seismicity & Hazard Source Status',
     description:
-      'External environmental hazard observation layer integrating live USGS ComCat regional seismicity and modelled temperature compensation algorithms.'
+      'Live USGS ComCat regional earthquake context, with explicit availability states for other hazard feeds. Modelled temperature compensation remains a separate synthetic research analysis.'
+  },
+  projects: {
+    id: 'projects',
+    label: 'Infrastructure Projects',
+    category: 'operations',
+    status: 'source-data',
+    statusLabel: 'No verified project feed',
+    tagline: 'Project Sources & Delivery Evidence',
+    description:
+      'Review official project-information portals and data-access limitations. No unverified project records, schedules, budgets, or completion estimates are presented.'
   },
   condition: {
     id: 'condition',

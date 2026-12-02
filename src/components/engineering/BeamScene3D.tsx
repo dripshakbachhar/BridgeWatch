@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { BeamResponse, BeamSample } from '../../engineering/beam';
+import { getPointLoads, type BeamResponse, type BeamSample } from '../../engineering/beam';
 
 interface BeamScene3DProps {
   response: BeamResponse | null;
@@ -111,10 +111,9 @@ function addLoadArrows(
   response: BeamResponse,
   spanM: number
 ): void {
-  const pointLoad = response.input.pointLoadN;
-  const pointPosition = response.input.pointLoadPositionM;
-  if (pointLoad > 0) {
-    const x = -SCENE_SPAN / 2 + (pointPosition / spanM) * SCENE_SPAN;
+  const pointLoads = getPointLoads(response.input);
+  for (const pointLoad of pointLoads) {
+    const x = -SCENE_SPAN / 2 + (pointLoad.positionM / spanM) * SCENE_SPAN;
     group.add(
       new THREE.ArrowHelper(
         new THREE.Vector3(0, 0, -1),
@@ -295,7 +294,7 @@ export default function BeamScene3D({
     <div className="beam-scene-frame">
       <div className="beam-scene-overlay" aria-hidden="true">
         <span>LOADS</span>
-        <span className="beam-load-legend point-load">Point load</span>
+        <span className="beam-load-legend point-load">Point loads</span>
         <span className="beam-load-legend distributed-load">Uniform load</span>
       </div>
       <div className="beam-scene-canvas" ref={containerRef} />

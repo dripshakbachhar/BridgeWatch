@@ -8,53 +8,58 @@ export default function EnvironmentalView() {
       <section className="panel environmental-overview-panel">
         <div className="panel-heading">
           <div>
-            <div className="eyebrow">ENVIRONMENTAL INTELLIGENCE · HIMALAYAN HAZARD CONTEXT</div>
-            <h2>Macro-Environmental Context & Modelled Thermal Compensation</h2>
+            <div className="eyebrow">EVENTS & HAZARDS · EXTERNAL CONTEXT</div>
+            <h2>Regional earthquakes and hazard-source status</h2>
           </div>
-          <span className="small-tag feed-status-live">Live USGS Feed + Simulation</span>
+          <span className="small-tag feed-status-live">USGS ComCat · live query</span>
         </div>
 
         <p className="environmental-intro">
-          Nepal’s bridge infrastructure operates in a dynamic natural environment characterized by
-          severe monsoon runoff, flash floods, deep riverbed scour, and active continental-collision
-          seismicity. This module unites external hazard observation feeds with mathematical
-          temperature compensation models to contextualize structural monitoring data.
+          Regional earthquake reports are available from the USGS ComCat catalogue. They provide
+          geographic context only and are not linked to bridge damage or current asset condition.
+          Flood, rainfall, river-level, landslide, road-closure, and bridge-damage feeds are not
+          integrated in this workspace.
         </p>
 
         <div className="environmental-principles-grid">
           <div className="principle-card">
-            <strong>1. Separation of Concerns</strong>
+            <strong>Regional event coverage</strong>
             <p>
-              Regional earthquake reports and meteorological signals are external context indicators.
-              They inform inspection planning and situational awareness but do not constitute asset-specific
-              damage evidence or structural safety verdicts.
+              The live query covers a Nepal-region bounding box and may include nearby border areas.
+              It is not an official national boundary or a complete hazard register.
             </p>
           </div>
 
           <div className="principle-card">
-            <strong>2. Modelled Thermal Normalization</strong>
+            <strong>Other hazard feeds unavailable</strong>
             <p>
-              Diurnal temperature swings induce thermal expansion and strain variations. Ordinary Least Squares
-              (OLS) regression models temperature-correlated variation to evaluate residual deviations under
-              specified assumptions; it does not determine true structural damage.
+              BIPAD and DHM remain source-review candidates. No dashboard scraping or unverified
+              observations are represented as a live BridgeWatch integration.
             </p>
           </div>
 
           <div className="principle-card">
-            <strong>3. Hydrological Ingestion (Candidate Roadmap)</strong>
+            <strong>Separate research analysis</strong>
             <p>
-              BIPAD and Department of Hydrology & Meteorology (DHM) river monitoring integrations are candidate
-              official feeds for streamflow and flood stage alerts once verified access terms are secured.
+              EXP-07 temperature compensation is a modelled analysis using synthetic data, not a
+              weather feed, sensor observation, or hazard alert.
             </p>
           </div>
         </div>
       </section>
 
-      {/* 1. Live Regional Earthquake Context */}
+      {/* Live regional earthquake context */}
       <EarthquakeFeedPanel />
 
-      {/* 2. Temperature Compensation Analysis (EXP-07) */}
-      <EnvironmentalAnalysis />
+      <section className="panel environmental-model-note" aria-labelledby="environment-model-title">
+        <div className="eyebrow">RESEARCH MODULE · SYNTHETIC DATA</div>
+        <h2 id="environment-model-title">EXP-07 temperature compensation</h2>
+        <p>
+          The following analysis is a reproducible experiment on synthetic sensor signals. It is
+          not an environmental observation or an asset-specific condition assessment.
+        </p>
+        <EnvironmentalAnalysis />
+      </section>
     </div>
   );
 }

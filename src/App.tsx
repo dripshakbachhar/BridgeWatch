@@ -5,6 +5,7 @@ import OverviewView from './components/views/OverviewView';
 import StructuralMonitoringView from './components/views/StructuralMonitoringView';
 import EnvironmentalView from './components/views/EnvironmentalView';
 import ResearchLabView from './components/views/ResearchLabView';
+import ProjectsView from './components/views/ProjectsView';
 import ModulePlaceholder from './components/common/ModulePlaceholder';
 import { PLATFORM_SECTIONS, type PlatformSection } from './types/navigation';
 import { runSimulation } from './app/simulation';
@@ -39,6 +40,11 @@ export default function App() {
     sensors.find((sensor) => sensor.id === selectedSensorId) ?? sensors[0];
   function handleBridgeSelect(sourceRecordId: string): void {
     setSelectedBridgeSourceId(sourceRecordId);
+  }
+
+  function handleGlobalBridgeSelect(sourceRecordId: string): void {
+    handleBridgeSelect(sourceRecordId);
+    setActiveSection('registry');
   }
 
   function handleComponentSelect(componentId: string) {
@@ -89,6 +95,9 @@ export default function App() {
       case 'environmental':
         return <EnvironmentalView />;
 
+      case 'projects':
+        return <ProjectsView />;
+
       case 'research':
         return <ResearchLabView />;
 
@@ -126,7 +135,10 @@ export default function App() {
 
   return (
     <main className="app-shell">
-      <TopHeader activeSectionTitle={PLATFORM_SECTIONS[activeSection].label} />
+      <TopHeader
+        activeSectionTitle={PLATFORM_SECTIONS[activeSection].label}
+        onSelectBridge={handleGlobalBridgeSelect}
+      />
 
       <NavigationBar
         activeSection={activeSection}
@@ -135,10 +147,9 @@ export default function App() {
 
       <div
         className="platform-content-container"
-        role="tabpanel"
-        id={`panel-${activeSection}`}
-        aria-labelledby={`tab-${activeSection}`}
-        tabIndex={0}
+        id={`view-${activeSection}`}
+        aria-label={`${PLATFORM_SECTIONS[activeSection].label} view`}
+        tabIndex={-1}
       >
         <Suspense fallback={<section className="panel" role="status">Loading module…</section>}>
           {renderActiveView()}

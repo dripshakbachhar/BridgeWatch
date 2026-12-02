@@ -25,6 +25,38 @@ function createPopup(record: BridgeInventoryRecord): HTMLElement {
   return popup;
 }
 
+function createClusterPopup(
+  records: BridgeInventoryRecord[],
+  onSelectRecord: (recordId: string) => void,
+  map: L.Map,
+): HTMLElement {
+  const popup = document.createElement('div');
+  popup.className = 'bridge-map-cluster-popup';
+  const title = document.createElement('strong');
+  title.textContent = `${records.length} source-listed bridge locations`;
+  const note = document.createElement('span');
+  note.textContent = 'Select a record to open its profile.';
+  popup.append(title, note);
+
+  for (const record of records.slice(0, 12)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = `${record.name} · ${record.sourceRecordId}`;
+    button.addEventListener('click', () => {
+      onSelectRecord(record.sourceRecordId);
+      map.closePopup();
+    });
+    popup.append(button);
+  }
+
+  if (records.length > 12) {
+    const remainder = document.createElement('span');
+    remainder.textContent = `${records.length - 12} more locations; zoom in to separate them.`;
+    popup.append(remainder);
+  }
+  return popup;
+}
+
 export default function BridgeMap({
   records,
   selectedRecordId,
@@ -142,13 +174,14 @@ export default function BridgeMap({
   }, [refreshKey, showEarthquakes]);
 
   useEffect(() => {
-    const map = mapRef.current;
-    const layer = bridgeLayerRef.current;
-    if (!map || !layer) return;
-    layer.clearLayers();
+    const currentMap = mapRef.current;
+    const currentLayer = bridgeLayerRef.current;
+    if (currentMap === null || currentLayer === null) return;
+    const map: L.Map = currentMap;
+    const layer: L.LayerGroup = currentLayer;
 
-    for (const record of records) {
-      if (!record.coordinate) continue;
+    function addSingleRecord(record: BridgeInventoryRecord): void {
+      if (!record.coordinate) return;
       const selected = record.sourceRecordId === selectedRecordId;
       const marker = L.circleMarker(
         [record.coordinate.latitude, record.coordinate.longitude],
@@ -167,6 +200,66 @@ export default function BridgeMap({
       marker.addTo(layer);
     }
 
+    function drawBridgeLayer(): void {
+      layer.clearLayers();
+      const zoom = map.getZoom();
+      const bucketSizePx = 56;
+      const buckets = new Map<
+        string,
+        { records: BridgeInventoryRecord[]; projected: L.Point[] }
+      >();
+
+      for (const record of records) {
+        if (!record.coordinate) continue;
+        if (record.sourceRecordId === selectedRecordId) {
+          addSingleRecord(record);
+          continue;
+        }
+
+        const point = map.project(
+          [record.coordinate.latitude, record.coordinate.longitude],
+          zoom,
+        );
+        const key = `${Math.floor(point.x / bucketSizePx)}:${Math.floor(point.y / bucketSizePx)}`;
+        const bucket = buckets.get(key) ?? { records: [], projected: [] };
+        bucket.records.push(record);
+        bucket.projected.push(point);
+        buckets.set(key, bucket);
+      }
+
+      for (const bucket of buckets.values()) {
+        if (bucket.records.length === 1) {
+          addSingleRecord(bucket.records[0]);
+          continue;
+        }
+
+        const centerPoint = bucket.projected.reduce(
+          (center, point) => center.add(point),
+          new L.Point(0, 0),
+        ).divideBy(bucket.records.length);
+        const center = map.unproject(centerPoint, zoom);
+        const cluster = L.circleMarker(center, {
+          radius: Math.min(20, 8 + Math.log2(bucket.records.length) * 2),
+          color: '#b5f2f0',
+          weight: 1.5,
+          fillColor: '#0f9f93',
+          fillOpacity: 0.88,
+          bubblingMouseEvents: false,
+        });
+        cluster.bindTooltip(String(bucket.records.length), {
+          permanent: true,
+          direction: 'center',
+          className: 'bridge-cluster-count',
+          opacity: 1,
+        });
+        cluster.bindPopup(createClusterPopup(bucket.records, onSelectRecord, map));
+        cluster.addTo(layer);
+      }
+    }
+
+    drawBridgeLayer();
+    map.on('zoomend', drawBridgeLayer);
+
     const selected = records.find(
       (record) => record.sourceRecordId === selectedRecordId && record.coordinate
     );
@@ -176,6 +269,10 @@ export default function BridgeMap({
         Math.max(map.getZoom(), 11)
       );
     }
+
+    return () => {
+      map.off('zoomend', drawBridgeLayer);
+    };
   }, [onSelectRecord, records, selectedRecordId]);
 
   useEffect(() => {
@@ -263,7 +360,8 @@ export default function BridgeMap({
         </p>
       )}
       <p className="bridge-map-caption">
-        Showing {records.length} of {matchedCount} matching source-listed locations.
+        Showing all {matchedCount} matching source-listed locations with coordinates; nearby
+        points are grouped at regional zoom and separate as you zoom in.
         Map data: OpenStreetMap contributors (ODbL). Bridge points: Open Data Nepal SRN,
         source-reported and not independently field-verified.
         {showEarthquakes && earthquakes && (
