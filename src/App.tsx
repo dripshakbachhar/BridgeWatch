@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { lazy, Suspense, useMemo, useState } from 'react';
 import TopHeader from './components/navigation/TopHeader';
 import NavigationBar from './components/navigation/NavigationBar';
 import OverviewView from './components/views/OverviewView';
@@ -9,14 +9,20 @@ import ModulePlaceholder from './components/common/ModulePlaceholder';
 import { PLATFORM_SECTIONS, type PlatformSection } from './types/navigation';
 import { runSimulation } from './app/simulation';
 import { components, sensors } from './engineering/sensorConfig';
+
 import type { Scenario } from './engineering/types';
 import './styles.css';
+
+const BridgeExplorerView = lazy(() => import('./components/views/BridgeExplorerView'));
+const BridgeRegistryView = lazy(() => import('./components/views/BridgeRegistryView'));
+const BeamSimulatorView = lazy(() => import('./components/views/BeamSimulatorView'));
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<PlatformSection>('overview');
   const [scenario, setScenario] = useState<Scenario>('structural-anomaly');
   const [selectedSensorId, setSelectedSensorId] = useState(sensors[0].id);
   const [selectedComponentId, setSelectedComponentId] = useState(sensors[0].componentId);
+  const [selectedBridgeSourceId, setSelectedBridgeSourceId] = useState('10/H001/075');
 
   // Preserve core simulation calculation engine
   const result = useMemo(
@@ -31,6 +37,9 @@ export default function App() {
 
   const selectedSensor =
     sensors.find((sensor) => sensor.id === selectedSensorId) ?? sensors[0];
+  function handleBridgeSelect(sourceRecordId: string): void {
+    setSelectedBridgeSourceId(sourceRecordId);
+  }
 
   function handleComponentSelect(componentId: string) {
     setSelectedComponentId(componentId);
@@ -83,6 +92,27 @@ export default function App() {
       case 'research':
         return <ResearchLabView />;
 
+      case 'atlas':
+        return (
+          <BridgeExplorerView
+            selectedRecordId={selectedBridgeSourceId}
+            onSelectRecord={handleBridgeSelect}
+            onLaunchSimulator={() => setActiveSection('simulator')}
+          />
+        );
+
+      case 'registry':
+        return (
+          <BridgeRegistryView
+            selectedRecordId={selectedBridgeSourceId}
+            onSelectRecord={handleBridgeSelect}
+            onLaunchSimulator={() => setActiveSection('simulator')}
+          />
+        );
+
+      case 'simulator':
+        return <BeamSimulatorView selectedRecordId={selectedBridgeSourceId} />;
+
       default:
         return (
           <ModulePlaceholder
@@ -110,7 +140,9 @@ export default function App() {
         aria-labelledby={`tab-${activeSection}`}
         tabIndex={0}
       >
-        {renderActiveView()}
+        <Suspense fallback={<section className="panel" role="status">Loading module…</section>}>
+          {renderActiveView()}
+        </Suspense>
       </div>
 
       <footer className="platform-footer">
@@ -123,8 +155,8 @@ export default function App() {
           </p>
           <p className="footer-subtext">
             Regional seismicity context is delivered via public API feeds from the USGS ComCat system.
-            Candidate national bridge registers and hydrological data feeds follow the integration governance
-            defined in <code>docs/NEPAL-DATA-SOURCES.md</code>.
+            Source-listed SRN records are historical and unverified; the beam simulator uses illustrative
+            user inputs. Neither is evidence of current bridge condition or safety.
           </p>
         </div>
       </footer>

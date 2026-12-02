@@ -1,8 +1,7 @@
 # BridgeWatch Bridge Registry — Schema, Sources & Import Guide
 
 **Module:** `src/registry/`  
-**Status:** Phase 2, Task 2.1 — SRN Ingestion Integrity Hardening
-**Last updated:** 2026-12-01
+**Status:** Phase 2 — source-data explorer and ingestion-integrity implementation
 
 ---
 
@@ -42,7 +41,7 @@ src/registry/
 
 | Field | Type | Unit | Required | Notes |
 |-------|------|------|----------|-------|
-| `id` | `string` | — | ✓ | New IDs losslessly encode the exact adapter code and source record ID; legacy six-digit IDs remain format-valid during migration. |
+| `id` | `string` | — | ✓ | Deterministically encodes exact adapter code and source ID as uppercase UTF-16 code-unit hex; distinct identities cannot hash-collide. |
 | `name` | `string` | — | ✓ | Bridge or river/khola name from source. |
 | `sourceRecordId` | `string` | — | ✓ | Verbatim source record identifier. Never modified. |
 | `admin.province` | `NepalProvince` | — | Recommended | One of 7 federal provinces. |
@@ -94,9 +93,9 @@ imported-unverified → incomplete  (warnings found during validation)
 | DoR BMS Portal | Dept. of Roads | https://dor.gov.np | Not documented | Full SRN; interactive GIS; lookup by bridge code | Web dashboard; no documented public API | Candidate — verify API and terms before ingestion |
 | Local Roads BIMS | Local Roads Bridge Programme | https://bims.lrbpnepal.org | Not documented | Local/rural bridges; separate from SRN | Public-facing view; authentication for data export | Candidate — verify terms |
 | National Geoportal | Gov. of Nepal | https://nationalgeoportal.gov.np | Dataset-specific | Geospatial layers; some require login | Mixed | Candidate — per-dataset review required |
-| LocalBoundaries Nepal | Open Knowledge Nepal | https://localboundries.oknp.org | **CC BY 4.0** | 7 provinces, 77 districts, 755 local levels | Public GeoJSON/TopoJSON download | Candidate for atlas layer (Phase 2 Task 2) |
-| OpenStreetMap | OSM community | https://openstreetmap.org | **ODbL** | Road network, bridge features | Public extracts via Geofabrik/Overpass | Candidate for basemap (review ODbL obligations) |
-| USGS Earthquake Feed | USGS | https://earthquake.usgs.gov/fdsnws/event/1/ | Public domain | Regional seismicity | Live JSON/GeoJSON API | **Already integrated** in Environmental module |
+| LocalBoundaries Nepal | Open Knowledge Nepal | https://localboundries.oknp.org | **CC BY 4.0** | 7 provinces, 77 districts, 755 local levels | Public GeoJSON/TopoJSON download | Candidate; no boundary geometry currently rendered |
+| OpenStreetMap | OSM community | https://openstreetmap.org | **ODbL** | Community map features | Public tiles | **Integrated as attributed map tiles**; no OSM assets are imported as SRN bridge records |
+| USGS Earthquake Feed | USGS | https://earthquake.usgs.gov/fdsnws/event/1/ | Public domain | Regional seismicity | Live JSON/GeoJSON API | **Integrated** in Environmental module and optional map overlay |
 | DHM Hydrology | Dept. of Hydrology & Meteorology | https://www.dhm.gov.np/request-data | Permission-gated | Rainfall, river, flood | Formal request process | **Not integrated** — obtain permission first |
 | BIPAD Portal | NDRRMA | https://bipadportal.gov.np | Not documented | Road/river/rain watch | Dashboard only; no documented API | **Not integrated** — verify API and terms |
 
@@ -109,7 +108,7 @@ All rules are implemented in `src/registry/validation.ts`.
 | Code | Severity | Field | Rule |
 |------|----------|-------|------|
 | `ID_MISSING` | error | id | ID must not be empty. |
-| `ID_FORMAT_INVALID` | error | id | Must match `BW-<CODE>-<NUMBER>`. |
+| `ID_FORMAT_INVALID` | error | id | Must match the lossless encoded identity form or supported legacy ID form. |
 | `NAME_MISSING` | error | name | Name must not be empty. |
 | `SOURCE_RECORD_ID_MISSING` | error | sourceRecordId | Source ID must be preserved verbatim. |
 | `ADMIN_NO_PROVINCE_OR_DISTRICT` | warning | admin | Neither province nor district recorded. |
@@ -147,9 +146,9 @@ The SRN dataset has been preserved and ingested from the committed raw CSV under
 On Windows, Git may check the same file out with CRLF; the ingest script hashes
 the LF representation in memory and never rewrites the raw CSV.
 
-- **Raw source:** `data/raw/opendatanepal-srn-bridges.csv` (`154,872` committed bytes)
+- **Raw source:** `data/raw/opendatanepal-srn-bridges.csv` (`154,872` committed bytes; Windows checkout may use CRLF)
 - **Provenance manifest:** `data/raw/opendatanepal-srn-bridges.manifest.json`
-- **SHA-256 checksum:** `547b92ce3be3bbaab322d0be12610a77b14e8dd40450b528a21b73f26f3c3b53b`
+- **SHA-256 checksum:** `547b92cebe3bbaab322d0be12610a77b14e8dd40450b528a21b73f26f3c3b53b`
 - **Retrieved (UTC):** `2026-11-28T12:46:13Z`
 - **CKAN API:** `https://api.opendatanepal.com/api/3/action/package_show?id=be592bda-0117-4b38-b0f7-a5d46b81069e`
 - **Portal URL:** `https://opendatanepal.com/dataset/list-of-main-bridges-of-srn`
@@ -214,9 +213,15 @@ Attribution: "Data sourced from Open Data Nepal under CC BY 4.0 — Government o
 
 ---
 
-## 10. Next task
+## 10. Current product integration and limits
 
-Phase 2, Task 2 will add:
-- Administrative boundary geometry layer (LocalBoundaries Nepal, CC BY 4.0).
-- Bridge Atlas view wiring the registry to a rendered map.
-- Pagination and filtering of the registry table in the UI.
+- **Explorer:** `src/components/views/BridgeExplorerView.tsx` joins the normalized registry to an OpenStreetMap tile layer. Search and province/district filters are available; only records with source-reported coordinates can be plotted. To keep the map responsive, it draws at most 400 matching locations plus the selected record at a time. This is a display cap, not a dataset truncation.
+- **Registry:** `src/components/views/BridgeRegistryView.tsx` provides text search and 25-record pagination. Selecting an entry updates the shared profile context.
+- **Profiles:** source ID, coordinate availability, status, missing information and provenance are shown separately. Province is inferred from district; coordinates and attributes remain source-reported, not field-verified. Width, construction year and inspection history are not supplied by this dataset.
+- **Images:** `src/data/bridgePhotos.ts` associates documented Wikimedia Commons images only with source record `10/H001/075` (Koshi Barrage). Each image displays its creator, date and CC BY-SA license. Other records receive an explicit no-verified-photo state, not a generic substitute.
+- **Map context:** OpenStreetMap tile attribution is displayed on the map. A user may opt into the recent regional USGS ComCat overlay. This is geographic context only, not bridge-damage information. Administrative boundary geometry is not currently integrated.
+- **Simulator:** `src/components/views/BeamSimulatorView.tsx` uses user-entered SI-converted parameters and the separate analytical module `src/engineering/beam.ts`. Selecting a source record supplies context only; registry dimensions are not silently copied into the structural model.
+
+The beam model is a simply supported prismatic Euler–Bernoulli beam with constant E and I, linear elastic small-deflection assumptions, a single static point load and a full-span uniform static load. It calculates support reactions, sampled shear and bending moment, and superposed closed-form deflection. The 3D deformation scale is visual exaggeration only. Reported maxima are selected from a 1,000-interval grid (0.001L position resolution). This educational/research model is not a calibrated bridge digital twin, inspection, safety verdict, or design certification.
+
+No inferred bridge data is generated to fill missing source fields. SHM/EXP-01–07 remain synthetic and unchanged; earthquake records remain external hazard context, not structural observations.

@@ -67,7 +67,7 @@ function validateId(id: string, diags: ValidationDiagnostic[]): void {
       field: 'id',
       severity: 'error',
       code: 'ID_FORMAT_INVALID',
-      message: `Bridge ID "${id}" does not match required format BW-<CODE>-<NUMBER>.`,
+      message: `Bridge ID "${id}" must use the lossless encoded identity form or a supported legacy ID form.`,
     });
   }
 }

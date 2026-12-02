@@ -49,18 +49,17 @@ export default function ProvenanceBanner() {
 
         <div className="provenance-card provenance-card-planned">
           <div className="provenance-card-header">
-            <span className="provenance-badge badge-planned">PERMISSION-GATED (PLANNED)</span>
-            <strong>Nepal Infrastructure Registries</strong>
+            <span className="provenance-badge badge-planned">HISTORICAL SOURCE · UNVERIFIED</span>
+            <strong>SRN Bridge Inventory</strong>
           </div>
           <p>
-            Official road network geometries, bridge inventory books (DoR BMS), and hydrological river
-            station observations (BIPAD / DHM) are subject to verified data-sharing protocols and
-            licensing agreements as registered in the Nepal Data Source Register. No fabricated
-            inventory figures are displayed.
+            The Open Data Nepal / DoR SRN file contributes historical source-listed records under CC BY 4.0.
+            It is not a complete or current national census, field verification is not performed, and missing
+            width, construction and inspection information remains unavailable rather than inferred.
           </p>
           <div className="provenance-meta">
-            <span>Register: docs/NEPAL-DATA-SOURCES.md</span>
-            <span>Integration Gate: Stage 1 Ingestion Protocol</span>
+            <span>1,706 accepted source records · 1,693 source coordinates</span>
+            <span>Source: Open Data Nepal SRN · CC BY 4.0</span>
           </div>
         </div>
       </div>

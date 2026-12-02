@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { PLATFORM_SECTIONS, type PlatformSection } from '../types/navigation';
 
 describe('platform navigation & architecture contracts', () => {
-  it('defines all 9 planned platform sections', () => {
+  it('defines all 10 platform sections', () => {
     const expectedSections: PlatformSection[] = [
       'overview',
       'atlas',
       'registry',
+      'simulator',
       'monitoring',
       'environmental',
       'condition',
@@ -15,7 +16,7 @@ describe('platform navigation & architecture contracts', () => {
       'research'
     ];
 
-    expect(Object.keys(PLATFORM_SECTIONS)).toHaveLength(9);
+    expect(Object.keys(PLATFORM_SECTIONS)).toHaveLength(10);
     for (const sectionId of expectedSections) {
       expect(PLATFORM_SECTIONS[sectionId]).toBeDefined();
       expect(PLATFORM_SECTIONS[sectionId].id).toBe(sectionId);
@@ -28,19 +29,17 @@ describe('platform navigation & architecture contracts', () => {
     expect(PLATFORM_SECTIONS.environmental.status).toBe('external-feed');
     expect(PLATFORM_SECTIONS.research.status).toBe('research-suite');
 
-    const plannedSections: PlatformSection[] = [
-      'atlas',
-      'registry',
-      'condition',
-      'deterioration',
-      'maintenance'
-    ];
+    const plannedSections: PlatformSection[] = ['condition', 'deterioration', 'maintenance'];
 
     for (const sectionId of plannedSections) {
       expect(PLATFORM_SECTIONS[sectionId].status).toBe('planned');
       expect(PLATFORM_SECTIONS[sectionId].plannedPhase).toBeDefined();
       expect(PLATFORM_SECTIONS[sectionId].targetSources?.length).toBeGreaterThan(0);
     }
+    expect(PLATFORM_SECTIONS.atlas.status).toBe('source-data');
+    expect(PLATFORM_SECTIONS.registry.status).toBe('source-data');
+    expect(PLATFORM_SECTIONS.simulator.status).toBe('engineering-model');
+    expect(PLATFORM_SECTIONS.simulator.category).toBe('core');
   });
 
   it('preserves provenance integrity without fabricated metrics', () => {
@@ -74,6 +73,7 @@ describe('platform navigation & architecture contracts', () => {
     expect(PLATFORM_SECTIONS.monitoring.category).toBe('core');
     expect(PLATFORM_SECTIONS.atlas.category).toBe('operations');
     expect(PLATFORM_SECTIONS.registry.category).toBe('operations');
+    expect(PLATFORM_SECTIONS.simulator.category).toBe('core');
     expect(PLATFORM_SECTIONS.environmental.category).toBe('analysis');
     expect(PLATFORM_SECTIONS.condition.category).toBe('analysis');
     expect(PLATFORM_SECTIONS.deterioration.category).toBe('analysis');
