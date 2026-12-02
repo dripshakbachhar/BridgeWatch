@@ -6,7 +6,7 @@ import {
 } from '../types/navigation';
 
 describe('platform navigation & architecture contracts', () => {
-  it('defines the current platform sections and seven primary workspaces', () => {
+  it('defines ten complete platform workspaces', () => {
     const expectedSections: PlatformSection[] = [
       'overview',
       'atlas',
@@ -15,13 +15,12 @@ describe('platform navigation & architecture contracts', () => {
       'monitoring',
       'environmental',
       'projects',
-      'condition',
-      'deterioration',
-      'maintenance',
-      'research'
+      'research',
+      'sources',
+      'assistant'
     ];
 
-    expect(Object.keys(PLATFORM_SECTIONS)).toHaveLength(11);
+    expect(Object.keys(PLATFORM_SECTIONS)).toHaveLength(10);
     for (const sectionId of expectedSections) {
       expect(PLATFORM_SECTIONS[sectionId]).toBeDefined();
       expect(PLATFORM_SECTIONS[sectionId].id).toBe(sectionId);
@@ -33,23 +32,19 @@ describe('platform navigation & architecture contracts', () => {
       'simulator',
       'environmental',
       'projects',
-      'research'
+      'monitoring',
+      'research',
+      'sources',
+      'assistant'
     ]);
   });
 
-  it('correctly categorizes active prototype vs planned modules', () => {
+  it('correctly categorizes available modules', () => {
     expect(PLATFORM_SECTIONS.overview.status).toBe('active-prototype');
     expect(PLATFORM_SECTIONS.monitoring.status).toBe('active-prototype');
     expect(PLATFORM_SECTIONS.environmental.status).toBe('external-feed');
     expect(PLATFORM_SECTIONS.research.status).toBe('research-suite');
 
-    const plannedSections: PlatformSection[] = ['condition', 'deterioration', 'maintenance'];
-
-    for (const sectionId of plannedSections) {
-      expect(PLATFORM_SECTIONS[sectionId].status).toBe('planned');
-      expect(PLATFORM_SECTIONS[sectionId].plannedPhase).toBeDefined();
-      expect(PLATFORM_SECTIONS[sectionId].targetSources?.length).toBeGreaterThan(0);
-    }
     expect(PLATFORM_SECTIONS.atlas.status).toBe('source-data');
     expect(PLATFORM_SECTIONS.registry.status).toBe('source-data');
     expect(PLATFORM_SECTIONS.simulator.status).toBe('engineering-model');
@@ -73,10 +68,6 @@ describe('platform navigation & architecture contracts', () => {
     expect(PLATFORM_SECTIONS.monitoring.tagline.toLowerCase()).toContain('virtual');
     expect(PLATFORM_SECTIONS.monitoring.description.toLowerCase()).toContain('virtual');
 
-    // Condition assessment must not claim unverified compliance
-    expect(PLATFORM_SECTIONS.condition.description.toLowerCase()).not.toContain('compliant with');
-    expect(PLATFORM_SECTIONS.condition.description.toLowerCase()).toContain('planned');
-
     // Environmental intelligence must refer to external feed
     expect(PLATFORM_SECTIONS.environmental.status).toBe('external-feed');
     expect(PLATFORM_SECTIONS.environmental.description).toContain('USGS ComCat');
@@ -90,9 +81,8 @@ describe('platform navigation & architecture contracts', () => {
     expect(PLATFORM_SECTIONS.registry.category).toBe('operations');
     expect(PLATFORM_SECTIONS.simulator.category).toBe('core');
     expect(PLATFORM_SECTIONS.environmental.category).toBe('analysis');
-    expect(PLATFORM_SECTIONS.condition.category).toBe('analysis');
-    expect(PLATFORM_SECTIONS.deterioration.category).toBe('analysis');
-    expect(PLATFORM_SECTIONS.maintenance.category).toBe('analysis');
     expect(PLATFORM_SECTIONS.research.category).toBe('science');
+    expect(PLATFORM_SECTIONS.sources.category).toBe('operations');
+    expect(PLATFORM_SECTIONS.assistant.category).toBe('science');
   });
 });

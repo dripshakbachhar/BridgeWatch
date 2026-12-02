@@ -6,10 +6,9 @@ export type PlatformSection =
   | 'monitoring'
   | 'environmental'
   | 'projects'
-  | 'condition'
-  | 'deterioration'
-  | 'maintenance'
-  | 'research';
+  | 'research'
+  | 'sources'
+  | 'assistant';
 
 export type SectionStatus =
   | 'active-prototype'
@@ -38,7 +37,10 @@ export const PRIMARY_NAVIGATION: PlatformSection[] = [
   'simulator',
   'environmental',
   'projects',
+  'monitoring',
   'research',
+  'sources',
+  'assistant',
 ];
 
 export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
@@ -125,51 +127,6 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
     description:
       'Review official project-information portals and data-access limitations. No unverified project records, schedules, budgets, or completion estimates are presented.'
   },
-  condition: {
-    id: 'condition',
-    label: 'Condition Assessment',
-    category: 'analysis',
-    status: 'planned',
-    statusLabel: 'Planned (Phase 3)',
-    tagline: 'Structural Defect & Integrity Rating',
-    description:
-      'Planned condition appraisal framework referencing candidate inspection guidelines (e.g., DoR and standard element-level condition state models) once verified.',
-    plannedPhase: 'Phase 3',
-    targetSources: [
-      'DoR Bridge Inspection Guidelines (Candidate reference)',
-      'Element-Level Condition State Models (Candidate reference)'
-    ]
-  },
-  deterioration: {
-    id: 'deterioration',
-    label: 'Deterioration Analysis',
-    category: 'analysis',
-    status: 'planned',
-    statusLabel: 'Planned (Phase 3)',
-    tagline: 'Scour, Fatigue & Seismic Degradation Models',
-    description:
-      'Planned predictive degradation models accounting for Himalayan riverbed scour during monsoon season, traffic overload fatigue, and seismic shaking cycles.',
-    plannedPhase: 'Phase 3',
-    targetSources: [
-      'DHM Monsoon Discharge & Hydrology Records (Candidate: permission-gated)',
-      'Pier Scour & Fatigue Calculation Frameworks (Candidate: engineering reference)'
-    ]
-  },
-  maintenance: {
-    id: 'maintenance',
-    label: 'Maintenance & Cost Intelligence',
-    category: 'analysis',
-    status: 'planned',
-    statusLabel: 'Planned (Phase 4)',
-    tagline: 'Lifecycle Budgeting & Intervention Prioritization',
-    description:
-      'Planned decision-support framework calculating cost-benefit ratios, lifecycle maintenance schedules, and intervention priorities across bridge assets.',
-    plannedPhase: 'Phase 4',
-    targetSources: [
-      'Nepal Public Procurement Rate Analysis for Civil Works (Candidate reference)',
-      'Life-Cycle Cost Analysis (LCCA) Frameworks (Candidate reference)'
-    ]
-  },
   research: {
     id: 'research',
     label: 'Research Laboratory',
@@ -179,5 +136,25 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
     tagline: 'Reproducible Synthetic-Data Experiments',
     description:
       'Experimental testbench executing EXP-01 through EXP-07, evaluating algorithmic false alarm rates, detection delays, temporal patterns, and coefficient mismatch trade-offs under synthetic conditions.'
+  },
+  sources: {
+    id: 'sources',
+    label: 'Data Sources',
+    category: 'operations',
+    status: 'source-data',
+    statusLabel: 'Provenance register',
+    tagline: 'Dataset Provenance & Limitations',
+    description:
+      'Review source listings, live feeds, synthetic telemetry, analytical models, licenses, and known coverage limitations without conflating their evidentiary status.'
+  },
+  assistant: {
+    id: 'assistant',
+    label: 'AI Assistant',
+    category: 'science',
+    status: 'research-suite',
+    statusLabel: 'Evidence-grounded research support',
+    tagline: 'Evidence-Grounded Engineering Research Support',
+    description:
+      'Ask questions about supplied source records with an optional server-side AI provider; responses expose evidence and limitations and are not engineering safety decisions.'
   }
 };
