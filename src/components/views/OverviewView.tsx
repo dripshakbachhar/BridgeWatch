@@ -5,6 +5,7 @@ import BridgeSchematic from '../engineering/BridgeSchematic';
 import { PLATFORM_SECTIONS, type PlatformSection } from '../../types/navigation';
 import type { Scenario, Severity, ComponentAssessment, SensorAnalysis } from '../../engineering/types';
 import { sensors } from '../../engineering/sensorConfig';
+import { BRIDGE_DATASET } from '../../data/bridgeDataset';
 
 interface OverviewViewProps {
   scenario: Scenario;
@@ -90,6 +91,32 @@ export default function OverviewView({
 
       {/* 2. Visible Data Provenance & Integrity Area */}
       <ProvenanceBanner />
+
+      <section className="panel bridge-launch-panel" aria-labelledby="bridge-launch-title">
+        <div className="panel-heading">
+          <div>
+            <div className="eyebrow">SOURCE RECORDS → EXPLORER → STRUCTURAL MODEL</div>
+            <h2 id="bridge-launch-title">Nepal SRN bridge workspace</h2>
+          </div>
+          <span className="small-tag">Not a comprehensive bridge census</span>
+        </div>
+        <p>
+          Browse {BRIDGE_DATASET.acceptedRecordCount.toLocaleString()} accepted records from the historical Open Data Nepal SRN
+          dataset; {BRIDGE_DATASET.sourceCoordinateCount.toLocaleString()} include source-reported coordinates.
+          Every imported bridge record remains unverified until independently confirmed.
+        </p>
+        <div className="bridge-launch-actions">
+          <button type="button" className="btn-primary" onClick={() => onNavigateToSection('atlas')}>
+            Explore bridge locations
+          </button>
+          <button type="button" className="btn-secondary" onClick={() => onNavigateToSection('registry')}>
+            Open source registry
+          </button>
+          <button type="button" className="btn-secondary" onClick={() => onNavigateToSection('simulator')}>
+            Launch beam simulator
+          </button>
+        </div>
+      </section>
 
       {/* 3. Structural Health Monitoring Simulation Section */}
       <section className="panel shm-overview-section" aria-labelledby="shm-overview-heading">
@@ -205,7 +232,7 @@ export default function OverviewView({
             <div className="eyebrow">ROADMAP & ARCHITECTURE</div>
             <h2 id="modules-directory-title">BridgeWatch Platform Modules</h2>
           </div>
-          <span className="small-tag">9 Integrated Modules</span>
+          <span className="small-tag">{sectionsList.length} modules</span>
         </div>
 
         <p className="modules-intro-text">

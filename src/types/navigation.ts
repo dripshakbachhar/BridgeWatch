@@ -2,6 +2,7 @@ export type PlatformSection =
   | 'overview'
   | 'atlas'
   | 'registry'
+  | 'simulator'
   | 'monitoring'
   | 'environmental'
   | 'condition'
@@ -11,6 +12,8 @@ export type PlatformSection =
 
 export type SectionStatus =
   | 'active-prototype'
+  | 'source-data'
+  | 'engineering-model'
   | 'external-feed'
   | 'research-suite'
   | 'planned';
@@ -42,31 +45,43 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
     id: 'atlas',
     label: 'Bridge Atlas',
     category: 'operations',
-    status: 'planned',
-    statusLabel: 'Planned (Phase 2)',
-    tagline: 'Geospatial Nepal River Basin & Highway Map',
+    status: 'source-data',
+    statusLabel: 'Source locations · unverified',
+    tagline: 'Searchable SRN Bridge Location Explorer',
     description:
-      'Planned national geospatial layer mapping strategic road bridges across Nepal’s 7 provinces, 77 districts, river basins, and seismic fault corridors.',
-    plannedPhase: 'Phase 2',
+      'Explore source-reported SRN bridge points on an attributed OpenStreetMap basemap. The historical dataset is not a comprehensive national inventory and locations are not independently field-verified.',
     targetSources: [
-      'LocalBoundaries of Nepal (Candidate: CC BY 4.0)',
-      'OpenStreetMap Highway Geometries (Candidate: ODbL)',
-      'National Geoportal Transport Layers (Candidate: subject to review)'
+      'Open Data Nepal SRN Bridges (CC BY 4.0)',
+      'OpenStreetMap tiles (ODbL attribution)',
+      'USGS ComCat regional context (public feed)'
     ]
   },
   registry: {
     id: 'registry',
     label: 'Bridge Registry',
     category: 'operations',
-    status: 'planned',
-    statusLabel: 'Planned (Phase 2)',
-    tagline: 'Nepal National Bridge Asset Inventory',
+    status: 'source-data',
+    statusLabel: 'Historical source snapshot',
+    tagline: 'Searchable SRN Source Records & Profiles',
     description:
-      'Planned inventory of physical and structural bridge assets along strategic road networks (SRN), subject to official data-sharing agreements.',
-    plannedPhase: 'Phase 2',
+      'Browse source-listed names, coordinates, districts, types and recorded measurements with provenance, missing-data states and a record-specific image only where its identity and reuse license are documented.',
     targetSources: [
-      'Department of Roads (DoR) Bridge Branch Records (Candidate: permission-gated)',
-      'Bridge Management System (BMS) Field Inventories (Candidate: permission-gated)'
+      'Open Data Nepal / DoR SSRN 2015/16 (CC BY 4.0)',
+      'Wikimedia Commons image metadata (record-specific attribution)'
+    ]
+  },
+  simulator: {
+    id: 'simulator',
+    label: 'Beam Simulator',
+    category: 'core',
+    status: 'engineering-model',
+    statusLabel: 'Illustrative analytical model',
+    tagline: 'Interactive 3D Euler–Bernoulli Beam Analysis',
+    description:
+      'Calculate reactions, shear, bending moment and static deflection for an illustrative simply supported prismatic beam. Model parameters are not calibrated to a selected bridge.',
+    targetSources: [
+      'Analytical Euler–Bernoulli beam equations',
+      'User-supplied SI parameters; not bridge-specific measurements'
     ]
   },
   monitoring: {

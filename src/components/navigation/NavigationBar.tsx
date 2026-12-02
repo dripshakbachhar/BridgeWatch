@@ -103,6 +103,20 @@ export default function NavigationBar({
                   aria-label="Active synthetic prototype"
                 />
               )}
+              {section.status === 'source-data' && (
+                <span
+                  className="nav-status-dot status-dot-source"
+                  title="Source data; not independently field-verified"
+                  aria-label="Source data, not independently field-verified"
+                />
+              )}
+              {section.status === 'engineering-model' && (
+                <span
+                  className="nav-status-dot status-dot-model"
+                  title="Illustrative analytical model"
+                  aria-label="Illustrative analytical model"
+                />
+              )}
               {section.status === 'external-feed' && (
                 <span
                   className="nav-status-dot status-dot-live"
