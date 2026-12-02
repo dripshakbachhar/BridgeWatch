@@ -1,4 +1,6 @@
-import React, { lazy, Suspense, useMemo, useState } from 'react';
+"use client";
+
+import { lazy, Suspense, useMemo, useState } from 'react';
 import TopHeader from './components/navigation/TopHeader';
 import NavigationBar from './components/navigation/NavigationBar';
 import OverviewView from './components/views/OverviewView';
@@ -6,13 +8,13 @@ import StructuralMonitoringView from './components/views/StructuralMonitoringVie
 import EnvironmentalView from './components/views/EnvironmentalView';
 import ResearchLabView from './components/views/ResearchLabView';
 import ProjectsView from './components/views/ProjectsView';
-import ModulePlaceholder from './components/common/ModulePlaceholder';
+import DataSourcesView from './components/views/DataSourcesView';
+import AIResearchAssistantView from './components/views/AIResearchAssistantView';
 import { PLATFORM_SECTIONS, type PlatformSection } from './types/navigation';
 import { runSimulation } from './app/simulation';
 import { components, sensors } from './engineering/sensorConfig';
 
 import type { Scenario } from './engineering/types';
-import './styles.css';
 
 const BridgeExplorerView = lazy(() => import('./components/views/BridgeExplorerView'));
 const BridgeRegistryView = lazy(() => import('./components/views/BridgeRegistryView'));
@@ -101,6 +103,12 @@ export default function App() {
       case 'research':
         return <ResearchLabView />;
 
+      case 'sources':
+        return <DataSourcesView />;
+
+      case 'assistant':
+        return <AIResearchAssistantView selectedRecordId={selectedBridgeSourceId} />;
+
       case 'atlas':
         return (
           <BridgeExplorerView
@@ -123,13 +131,7 @@ export default function App() {
         return <BeamSimulatorView selectedRecordId={selectedBridgeSourceId} />;
 
       default:
-        return (
-          <ModulePlaceholder
-            section={PLATFORM_SECTIONS[activeSection]}
-            onNavigateToOverview={() => setActiveSection('overview')}
-            onNavigateToSection={setActiveSection}
-          />
-        );
+        return null;
     }
   }
 

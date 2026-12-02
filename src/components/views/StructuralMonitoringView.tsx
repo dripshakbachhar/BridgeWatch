@@ -4,14 +4,17 @@ import SignalTrace from '../engineering/SignalTrace';
 import { analyzePersistence } from '../../engineering/persistence';
 import { analyzeCrossSensorEvidence } from '../../engineering/correlation';
 import { components, sensors } from '../../engineering/sensorConfig';
+import type { SensorMetadata } from '../../engineering/sensorConfig';
 import type {
   Scenario,
   Severity,
   SensorAnalysis,
   ComponentAssessment,
   Measurement,
-  SensorConfig
 } from '../../engineering/types';
+import AssistantPanel from '../assistant/AssistantPanel';
+import { monitoringEvidence } from '../../ai/evidence';
+import { createSyntheticTelemetryCsv } from '../../engineering/export';
 
 interface StructuralMonitoringViewProps {
   scenario: Scenario;
@@ -19,7 +22,7 @@ interface StructuralMonitoringViewProps {
   measurements: Measurement[];
   analyses: SensorAnalysis[];
   assessments: ComponentAssessment[];
-  selectedSensor: SensorConfig;
+  selectedSensor: SensorMetadata;
   selectedComponentId: string;
   onSelectComponent: (componentId: string) => void;
   onSelectSensor: (sensorId: string) => void;
@@ -60,6 +63,8 @@ export default function StructuralMonitoringView({
   const selectedMeasurements = measurements.filter(
     (m) => m.sensorId === selectedSensor.id
   );
+  const latestSelectedMeasurement =
+    selectedMeasurements[selectedMeasurements.length - 1];
 
   const selectedPersistence = analyzePersistence(
     selectedMeasurements,
@@ -84,6 +89,22 @@ export default function StructuralMonitoringView({
     selectedComponentId
   );
   const crossSensorEvidenceAvailable = selectedCrossSensorEvidence.available;
+
+  function downloadTelemetryCsv(): void {
+    const blob = new Blob([createSyntheticTelemetryCsv(measurements, scenario)], {
+      type: 'text/csv;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `bridgewatch-synthetic-telemetry-${scenario}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    window.setTimeout(() => {
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    }, 1000);
+  }
 
   return (
     <div className="structural-monitoring-view">
@@ -356,7 +377,12 @@ export default function StructuralMonitoringView({
             <div className="eyebrow">CHANNEL ANALYSIS</div>
             <h2>Latest simulated telemetry</h2>
           </div>
-          <span className="small-tag">Z-score model</span>
+          <div className="beam-scenario-actions">
+            <span className="small-tag">Z-score model</span>
+            <button type="button" className="map-control-button" onClick={downloadTelemetryCsv}>
+              Download synthetic CSV
+            </button>
+          </div>
         </div>
 
         <div className="table-wrap">
@@ -368,6 +394,9 @@ export default function StructuralMonitoringView({
                 <th scope="col">Latest value</th>
                 <th scope="col">Z-score</th>
                 <th scope="col">Status</th>
+                <th scope="col">Data mode</th>
+                <th scope="col">Installation</th>
+                <th scope="col">Bridge association</th>
                 <th scope="col">Reason</th>
               </tr>
             </thead>
@@ -404,6 +433,9 @@ export default function StructuralMonitoringView({
                         {severityLabel[analysis.severity]}
                       </span>
                     </td>
+                    <td>{sensor.dataMode}</td>
+                    <td>{sensor.installationStatus}</td>
+                    <td>{sensor.associatedBridgeSourceId ?? 'None'}</td>
                     <td>{analysis.reason}</td>
                   </tr>
                 );
@@ -441,6 +473,23 @@ export default function StructuralMonitoringView({
           <article className="metric-card">
             <span>Samples</span>
             <strong>{selectedMeasurements.length}</strong>
+          </article>
+          <article className="metric-card">
+            <span>Data mode</span>
+            <strong>{selectedSensor.dataMode}</strong>
+          </article>
+          <article className="metric-card">
+            <span>Installation</span>
+            <strong>{selectedSensor.installationStatus}</strong>
+          </article>
+          <article className="metric-card">
+            <span>Latest observation</span>
+            <strong>
+              {latestSelectedMeasurement
+                ? `Step ${latestSelectedMeasurement.timestamp}`
+                : 'Unavailable'}
+            </strong>
+            <small>Simulation step; wall-clock freshness unavailable</small>
           </article>
         </div>
 
@@ -531,6 +580,27 @@ export default function StructuralMonitoringView({
           </table>
         </div>
       </section>
+
+      <section className="panel monitoring-provenance">
+        <div className="panel-heading">
+          <div>
+            <div className="eyebrow">DATA CLASSIFICATION</div>
+            <h2>Virtual channel provenance</h2>
+          </div>
+          <span className="small-tag">Not installed</span>
+        </div>
+        <p>
+          {selectedSensor.id} is generated by the deterministic synthetic model. It has no
+          physical installation and is not associated with an SRN bridge record. Its values are
+          research examples, not field measurements.
+        </p>
+      </section>
+
+      <AssistantPanel
+        mode="monitoring"
+        evidence={monitoringEvidence(selectedSensor, selectedAnalysis, selectedMeasurements)}
+        title="Ask about this synthetic channel"
+      />
     </div>
   );
 }

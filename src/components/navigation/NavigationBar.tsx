@@ -11,7 +11,7 @@ export default function NavigationBar({
 }: NavigationBarProps) {
   return (
     <nav className="platform-nav" aria-label="Platform navigation">
-      <div className="nav-section-label">Core workspaces</div>
+      <div className="nav-section-label">Platform workspaces</div>
       <div className="nav-items-container">
         {PRIMARY_NAVIGATION.map((sectionId, index) => {
           const section = PLATFORM_SECTIONS[sectionId];
@@ -36,25 +36,6 @@ export default function NavigationBar({
             </button>
           );
         })}
-      </div>
-
-      <div className="nav-secondary">
-        <div className="nav-section-label">Research console</div>
-        <button
-          type="button"
-          className={`nav-tab nav-tab-secondary ${activeSection === 'monitoring' ? 'nav-tab-active' : ''}`}
-          aria-current={activeSection === 'monitoring' ? 'page' : undefined}
-          onClick={() => onSelectSection('monitoring')}
-        >
-          <span className="nav-tab-index" aria-hidden="true">SHM</span>
-          <span className="nav-tab-copy">
-            <span className="nav-tab-label">Virtual monitoring</span>
-            <span className="nav-tab-status">Synthetic telemetry</span>
-          </span>
-          {activeSection === 'monitoring' && (
-            <span className="nav-active-indicator" aria-hidden="true" />
-          )}
-        </button>
       </div>
 
       <p className="nav-integrity-note">

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { getBridgePhotos } from '../../data/bridgePhotos';
 import type { BridgeInventoryRecord } from '../../registry/types';
+import AssistantPanel from '../assistant/AssistantPanel';
+import { bridgeEvidence } from '../../ai/evidence';
 
 interface BridgeProfileCardProps {
   record: BridgeInventoryRecord;
@@ -166,6 +168,11 @@ export default function BridgeProfileCard({
         The simulator is not calibrated to this bridge; source dimensions and material properties
         are insufficient for a bridge-specific structural assessment.
       </p>
+      <AssistantPanel
+        mode="bridge-profile"
+        evidence={bridgeEvidence(record)}
+        title="Ask about this source record"
+      />
     </article>
   );
 }

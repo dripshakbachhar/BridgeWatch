@@ -25,7 +25,7 @@
 
 Every imported record or displayed asset must carry a provenance class:
 
-- **Verified source data:** obtained from an identified publisher with documented terms and metadata.
+- **Source-listed, unverified data:** attributed to an identified publisher with documented terms and metadata; this does not verify the physical asset or its current condition.
 - **Public live observation:** a time-stamped observation from an identified public feed. It is not necessarily an official engineering inspection.
 - **Permission-gated data:** not integrated until the required access and reuse permission are obtained.
 - **Modelled estimate:** a computed value with a named method, inputs, units, uncertainty/limitations and calculation timestamp.

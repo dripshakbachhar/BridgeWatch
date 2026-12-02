@@ -9,6 +9,8 @@ import {
   type SimplySupportedBeamInput,
 } from '../../engineering/beam';
 import { requireBridgeRecord } from '../../data/bridges';
+import AssistantPanel from '../assistant/AssistantPanel';
+import { simulationEvidence } from '../../ai/evidence';
 
 interface BeamSimulatorViewProps {
   selectedRecordId: string;
@@ -608,6 +610,12 @@ export default function BeamSimulatorView({ selectedRecordId }: BeamSimulatorVie
           the model inputs are user-supplied illustrative values, not verified bridge properties.
         </p>
       </section>
+
+      <AssistantPanel
+        mode="simulation"
+        evidence={simulationEvidence(response ?? undefined, movingLoad.envelope)}
+        title="Ask about this illustrative model"
+      />
     </div>
   );
 }

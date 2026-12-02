@@ -213,26 +213,51 @@ Attribution: "Data sourced from Open Data Nepal under CC BY 4.0 — Government o
 
 ---
 
-## 10. Current product integration and limits
+## 10. Current application architecture and limits
 
-- **Explorer:** `src/components/views/BridgeExplorerView.tsx` joins the normalized registry to an OpenStreetMap tile layer. Search and province/district filters are available; only records with source-reported coordinates can be plotted. All matching locations are included and nearby markers are grouped in screen-space clusters at regional zoom. A corresponding record list and the paginated Registry provide non-map access.
-- **Registry / Bridge Workspace:** `src/components/views/BridgeRegistryView.tsx` provides text search, 25-record pagination and side-by-side comparison of source attributes. Selecting an entry updates the shared profile context. Comparison does not assess condition or safety.
-- **Profiles:** source ID, coordinate availability, status, missing information and provenance are shown separately. Province is inferred from district; coordinates and attributes remain source-reported, not field-verified. Width, construction year and inspection history are not supplied by this dataset.
-- **Images:** `src/data/bridgePhotos.ts` associates documented Wikimedia Commons images only with source record `10/H001/075` (Koshi Barrage). Each image displays its creator, date and CC BY-SA license. Other records receive an explicit no-verified-photo state, not a generic substitute.
-- **Map context:** OpenStreetMap tile attribution is displayed on the map. A user may opt into the recent regional USGS ComCat overlay. This is geographic context only, not bridge-damage information. Administrative boundary geometry is not currently integrated.
-- **Global search:** The app header loads normalized bridge records on demand and searches source identity, name, district, province, local level and structural type. An exact source ID match is ranked first.
-- **Events & hazards:** The live feed currently covers USGS ComCat earthquake reports for a 24-hour Nepal-region bounding box. Flood, rainfall, river-level, landslide, road-closure and bridge-damage feeds are not integrated. EXP-07 is separately identified as a synthetic-data model.
-- **Infrastructure projects:** The workspace links to official source portals but has no verified project register or machine-readable project feed. It does not invent project entries, statuses, budgets or dates.
-- **Simulator:** `src/components/views/BeamSimulatorView.tsx` uses user-entered SI-converted parameters and the separate analytical module `src/engineering/beam.ts`. Selecting a source record supplies context only; registry dimensions are not silently copied into the structural model.
+The application uses the Next.js App Router (`src/app/`). `src/app/page.tsx` renders the existing
+interactive client application in `src/App.tsx`. Vite remains in the Vitest transform/config
+pipeline (`vitest.config.ts`) and the SRN ingestion script's local module loader, not as a second
+application runtime. The ten navigation workspaces
+are Overview, National Bridge Intelligence, Bridge Workspace, 3D Structural Simulator, Structural
+Monitoring, Events & Hazards, Infrastructure Projects, Research Laboratory, Data Sources, and AI
+Assistant.
 
-The beam model is a simply supported prismatic Euler–Bernoulli beam with constant E and I, linear elastic small-deflection assumptions, one or more downward static point loads and a full-span uniform static load. It calculates reactions and response using superposed closed-form solutions. Maximum moment candidates are the point-load discontinuities, supports and zero-shear locations; maximum deflection is found from the analytical slope root. The moving axle tool performs a user-configurable quasi-static sweep and reports an absolute response envelope on a 200-interval spatial grid. Refine the vehicle-position step and compare results to check convergence. It does not model vehicle dynamics, impact amplification or fatigue. The 3D deformation scale is visual exaggeration only. This educational/research model is not a calibrated bridge digital twin, inspection, safety verdict, or design certification.
-- **Explorer:** `src/components/views/BridgeExplorerView.tsx` joins the normalized registry to an OpenStreetMap tile layer. Search and province/district filters are available; only records with source-reported coordinates can be plotted. To keep the map responsive, it draws at most 400 matching locations plus the selected record at a time. This is a display cap, not a dataset truncation.
-- **Registry:** `src/components/views/BridgeRegistryView.tsx` provides text search and 25-record pagination. Selecting an entry updates the shared profile context.
-- **Profiles:** source ID, coordinate availability, status, missing information and provenance are shown separately. Province is inferred from district; coordinates and attributes remain source-reported, not field-verified. Width, construction year and inspection history are not supplied by this dataset.
-- **Images:** `src/data/bridgePhotos.ts` associates documented Wikimedia Commons images only with source record `10/H001/075` (Koshi Barrage). Each image displays its creator, date and CC BY-SA license. Other records receive an explicit no-verified-photo state, not a generic substitute.
-- **Map context:** OpenStreetMap tile attribution is displayed on the map. A user may opt into the recent regional USGS ComCat overlay. This is geographic context only, not bridge-damage information. Administrative boundary geometry is not currently integrated.
-- **Simulator:** `src/components/views/BeamSimulatorView.tsx` uses user-entered SI-converted parameters and the separate analytical module `src/engineering/beam.ts`. Selecting a source record supplies context only; registry dimensions are not silently copied into the structural model.
+- **Explorer:** `src/components/views/BridgeExplorerView.tsx` maps every matching record that has
+  source coordinates and shows at most 12 matching records in its adjacent quick-select list.
+  Search and province/district filters do not change the normalized dataset.
+- **Registry and profiles:** the Registry paginates at 25 records and can compare source attributes.
+  Profile details preserve source IDs, missing fields, record status and provenance. Province is
+  inferred from district; dimensions, construction year and inspection history are not invented.
+- **Images:** `src/data/bridgePhotos.ts` associates documented Wikimedia Commons images only with
+  source record `10/H001/075` (Koshi Barrage), displaying per-image attribution and license.
+- **Events and projects:** USGS ComCat is the only live hazard feed, limited to regional earthquake
+  context. The Projects workspace links to official portals but has no verified project register or
+  machine-readable project feed. No project budgets, schedules or statuses are fabricated.
+- **Monitoring:** `src/engineering/sensorConfig.ts` defines eight deterministic synthetic channels.
+  Every channel is marked `synthetic-demonstration`, `not-installed`, and unassociated with an SRN
+  source ID. The UI reports simulation-step recency rather than claiming wall-clock freshness.
+  The CSV export includes these provenance fields and scenario name. The generator and EXP-01–07
+  algorithms/results are unchanged.
+- **Assistant:** `src/app/api/assistant/route.ts` validates bounded JSON requests and evidence
+  classifications, applies in-memory rate limits, and keeps provider credentials server-side.
+  With no provider configured, it returns an explicit deterministic evidence restatement.
+  Provider mode uses a configurable OpenAI-compatible chat-completions endpoint, validates the
+  returned answer shape, and applies a timeout. The current rate limiter is process-local, not a
+  distributed abuse or billing control; deploy behind a proxy that sanitizes forwarded client IPs.
+  Model-generated text can still be incorrect and is not an engineering decision.
+- **Simulator:** `src/components/views/BeamSimulatorView.tsx` uses user-entered SI-converted
+  parameters in `src/engineering/beam.ts`; selecting a source record supplies context only.
+  The simply supported prismatic Euler–Bernoulli model assumes constant E and I, linear elastic
+  response and small deflection. It superposes one or more static point loads with a full-span
+  uniform load; maximum moment uses load discontinuities and zero-shear locations, while maximum
+  deflection uses an analytical slope root. The moving-axle envelope is quasi-static, uses a
+  200-interval spatial grid and a configurable movement step, and has no vehicle dynamics, impact
+  amplification or fatigue model. The 3D deformation scale is visual exaggeration. JSON reports
+  preserve the inputs, assumptions and outputs. None of these results are bridge-calibrated.
+- **Data Sources:** the provenance register distinguishes historical source listings, public live
+  feeds, synthetic telemetry, and model outputs, and shows the SRN manifest’s committed-byte size
+  and SHA-256. Source-listed records and live events do not establish current bridge condition.
 
-The beam model is a simply supported prismatic Euler–Bernoulli beam with constant E and I, linear elastic small-deflection assumptions, a single static point load and a full-span uniform static load. It calculates support reactions, sampled shear and bending moment, and superposed closed-form deflection. The 3D deformation scale is visual exaggeration only. Reported maxima are selected from a 1,000-interval grid (0.001L position resolution). This educational/research model is not a calibrated bridge digital twin, inspection, safety verdict, or design certification.
-
-No inferred bridge data is generated to fill missing source fields. SHM/EXP-01–07 remain synthetic and unchanged; earthquake records remain external hazard context, not structural observations.
+No inferred bridge data is generated to fill missing source fields. SHM/EXP-01–07 remain synthetic
+and unchanged; earthquake records remain external hazard context, not structural observations.
