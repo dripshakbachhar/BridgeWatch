@@ -35,6 +35,9 @@ export default function TopHeader({
           <span className="platform-phase-pill">ENGINEERING PLATFORM</span>
           <span className="provenance-pill provenance-pill-external">
             SRN: HISTORICAL · UNVERIFIED
+          <span className="platform-phase-pill">NEPAL BRIDGE MVP</span>
+          <span className="provenance-pill provenance-pill-external">
+            SRN: HISTORICAL · UNVERIFIED
           </span>
           <span className="provenance-pill provenance-pill-synthetic">
             SHM: SYNTHETIC SIMULATION
