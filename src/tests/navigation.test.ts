@@ -7,7 +7,6 @@ import {
 
 describe('platform navigation & architecture contracts', () => {
   it('defines the current platform sections and seven primary workspaces', () => {
-  it('defines all 10 platform sections', () => {
     const expectedSections: PlatformSection[] = [
       'overview',
       'atlas',
@@ -23,7 +22,6 @@ describe('platform navigation & architecture contracts', () => {
     ];
 
     expect(Object.keys(PLATFORM_SECTIONS)).toHaveLength(11);
-    expect(Object.keys(PLATFORM_SECTIONS)).toHaveLength(10);
     for (const sectionId of expectedSections) {
       expect(PLATFORM_SECTIONS[sectionId]).toBeDefined();
       expect(PLATFORM_SECTIONS[sectionId].id).toBe(sectionId);

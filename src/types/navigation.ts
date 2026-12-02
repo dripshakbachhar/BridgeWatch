@@ -91,23 +91,6 @@ export const PLATFORM_SECTIONS: Record<PlatformSection, SectionMeta> = {
     description:
       'Calculate reactions, shear, bending moment and static deflection for an illustrative simply supported prismatic beam. Model parameters are not calibrated to a selected bridge.',
     targetSources: [
-    description:
-      'Browse source-listed names, coordinates, districts, types and recorded measurements with provenance, missing-data states and a record-specific image only where its identity and reuse license are documented.',
-    targetSources: [
-      'Open Data Nepal / DoR SSRN 2015/16 (CC BY 4.0)',
-      'Wikimedia Commons image metadata (record-specific attribution)'
-    ]
-  },
-  simulator: {
-    id: 'simulator',
-    label: 'Beam Simulator',
-    category: 'core',
-    status: 'engineering-model',
-    statusLabel: 'Illustrative analytical model',
-    tagline: 'Interactive 3D Euler–Bernoulli Beam Analysis',
-    description:
-      'Calculate reactions, shear, bending moment and static deflection for an illustrative simply supported prismatic beam. Model parameters are not calibrated to a selected bridge.',
-    targetSources: [
       'Analytical Euler–Bernoulli beam equations',
       'User-supplied SI parameters; not bridge-specific measurements'
     ]

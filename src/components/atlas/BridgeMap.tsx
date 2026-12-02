@@ -182,13 +182,6 @@ export default function BridgeMap({
 
     function addSingleRecord(record: BridgeInventoryRecord): void {
       if (!record.coordinate) return;
-    const map = mapRef.current;
-    const layer = bridgeLayerRef.current;
-    if (!map || !layer) return;
-    layer.clearLayers();
-
-    for (const record of records) {
-      if (!record.coordinate) continue;
       const selected = record.sourceRecordId === selectedRecordId;
       const marker = L.circleMarker(
         [record.coordinate.latitude, record.coordinate.longitude],
@@ -369,7 +362,6 @@ export default function BridgeMap({
       <p className="bridge-map-caption">
         Showing all {matchedCount} matching source-listed locations with coordinates; nearby
         points are grouped at regional zoom and separate as you zoom in.
-        Showing {records.length} of {matchedCount} matching source-listed locations.
         Map data: OpenStreetMap contributors (ODbL). Bridge points: Open Data Nepal SRN,
         source-reported and not independently field-verified.
         {showEarthquakes && earthquakes && (
