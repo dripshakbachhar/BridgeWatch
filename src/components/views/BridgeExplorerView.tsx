@@ -10,6 +10,8 @@ interface BridgeExplorerViewProps {
   onLaunchSimulator: () => void;
 }
 
+const MARKER_LIMIT = 400;
+
 export default function BridgeExplorerView({
   selectedRecordId,
   onSelectRecord,
@@ -55,6 +57,17 @@ export default function BridgeExplorerView({
     [matches]
   );
   const markerRecords = matchedCoordinates;
+  const markerRecords = useMemo(() => {
+    const limited = matchedCoordinates.slice(0, MARKER_LIMIT);
+    if (
+      selectedRecord.coordinate &&
+      matches.some((record) => record.sourceRecordId === selectedRecord.sourceRecordId) &&
+      !limited.some((record) => record.sourceRecordId === selectedRecord.sourceRecordId)
+    ) {
+      return [...limited, selectedRecord];
+    }
+    return limited;
+  }, [matchedCoordinates, matches, selectedRecord]);
   const searchResults = matches.slice(0, 12);
 
   function updateProvince(value: string): void {
@@ -122,6 +135,12 @@ export default function BridgeExplorerView({
               matchedCount={matchedCoordinates.length}
               onSelectRecord={onSelectRecord}
             />
+            {matchedCoordinates.length > MARKER_LIMIT && (
+              <p className="map-limit-note">
+                For map performance, only the first {MARKER_LIMIT} matches plus the selected
+                location are drawn. Search or filter to narrow the results.
+              </p>
+            )}
             {matches.length === 0 ? (
               <p className="bridge-empty-state" role="status">No records match those filters.</p>
             ) : (

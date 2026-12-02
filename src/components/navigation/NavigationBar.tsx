@@ -33,6 +33,47 @@ export default function NavigationBar({
                 <span className="nav-tab-status">{section.statusLabel}</span>
               </span>
               {isActive && <span className="nav-active-indicator" aria-hidden="true" />}
+              <span className="nav-tab-label">{section.label}</span>
+              {section.status === 'active-prototype' && (
+                <span
+                  className="nav-status-dot status-dot-active"
+                  title="Active synthetic prototype"
+                  aria-label="Active synthetic prototype"
+                />
+              )}
+              {section.status === 'source-data' && (
+                <span
+                  className="nav-status-dot status-dot-source"
+                  title="Source data; not independently field-verified"
+                  aria-label="Source data, not independently field-verified"
+                />
+              )}
+              {section.status === 'engineering-model' && (
+                <span
+                  className="nav-status-dot status-dot-model"
+                  title="Illustrative analytical model"
+                  aria-label="Illustrative analytical model"
+                />
+              )}
+              {section.status === 'external-feed' && (
+                <span
+                  className="nav-status-dot status-dot-live"
+                  title="External live feed"
+                  aria-label="External live feed"
+                />
+              )}
+              {section.status === 'research-suite' && (
+                <span
+                  className="nav-status-dot status-dot-research"
+                  title="Research suite"
+                  aria-label="Research suite"
+                />
+              )}
+              {isPlanned && (
+                <span className="nav-planned-badge" aria-label="Planned module">
+                  Planned
+                </span>
+              )}
             </button>
           );
         })}
