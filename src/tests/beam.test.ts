@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  calculateMovingLoadEnvelope,
   calculateBeamResponse,
   validateBeamInput,
   type SimplySupportedBeamInput,
@@ -56,6 +57,102 @@ describe('simply supported Euler-Bernoulli beam', () => {
     expect(atLoad).toHaveLength(2);
     expect(atLoad[0].shearForceN - atLoad[1].shearForceN).toBe(input.pointLoadN);
     expect(atLoad[0].bendingMomentNm).toBeCloseTo(atLoad[1].bendingMomentNm, 10);
+  });
+
+  it('superposes multiple point loads and preserves each shear discontinuity', () => {
+    const input = {
+      ...beam,
+      pointLoadN: 0,
+      pointLoadPositionM: 0,
+      additionalPointLoads: [
+        { loadN: 10_000, positionM: 2 },
+        { loadN: 5_000, positionM: 6 },
+      ],
+    };
+    const result = calculateBeamResponse(input);
+    const atFirstLoad = result.samples.filter((sample) => sample.xM === 2);
+    const atSecondLoad = result.samples.filter((sample) => sample.xM === 6);
+
+    expect(result.leftReactionN).toBe(8_750);
+    expect(result.rightReactionN).toBe(6_250);
+    expect(atFirstLoad[0].shearForceN - atFirstLoad[1].shearForceN).toBe(10_000);
+    expect(atSecondLoad[0].shearForceN - atSecondLoad[1].shearForceN).toBe(5_000);
+    expect(atFirstLoad[0].bendingMomentNm).toBeCloseTo(atFirstLoad[1].bendingMomentNm, 10);
+    expect(result.maximumAbsoluteMomentPositionM).toBe(2);
+  });
+
+  it('finds static extrema independently of the response-chart sample density', () => {
+    const input = {
+      ...beam,
+      pointLoadN: 0,
+      pointLoadPositionM: 0,
+      additionalPointLoads: [
+        { loadN: 17_000, positionM: 1.7 },
+        { loadN: 8_000, positionM: 6.1 },
+      ],
+      uniformLoadNPerM: 1_100,
+    };
+    const coarse = calculateBeamResponse(input, 20);
+    const fine = calculateBeamResponse(input, 5000);
+
+    expect(coarse.maximumAbsoluteMomentNm).toBeCloseTo(fine.maximumAbsoluteMomentNm, 10);
+    expect(coarse.maximumAbsoluteMomentPositionM).toBeCloseTo(
+      fine.maximumAbsoluteMomentPositionM,
+      10,
+    );
+    expect(coarse.maximumAbsoluteDeflectionM).toBeCloseTo(
+      fine.maximumAbsoluteDeflectionM,
+      10,
+    );
+    expect(coarse.maximumAbsoluteDeflectionPositionM).toBeCloseTo(
+      fine.maximumAbsoluteDeflectionPositionM,
+      10,
+    );
+  });
+
+  it('calculates a reproducible quasi-static multi-axle response envelope', () => {
+    const input = {
+      ...beam,
+      pointLoadN: 0,
+      pointLoadPositionM: 0,
+      uniformLoadNPerM: 0,
+    };
+    const axles = [
+      { loadN: 12_000, offsetM: 0 },
+      { loadN: 8_000, offsetM: 3 },
+    ];
+    const coarseSweep = calculateMovingLoadEnvelope(input, axles, 0.1, 200);
+    const fineSweep = calculateMovingLoadEnvelope(input, axles, 0.05, 200);
+
+    expect(coarseSweep.samples).toHaveLength(201);
+    expect(coarseSweep.maximumAbsoluteMomentNm).toBeGreaterThan(0);
+    expect(coarseSweep.maximumAbsoluteDeflectionM).toBeGreaterThan(0);
+    expect(coarseSweep.maximumAbsoluteMomentNm).toBeCloseTo(
+      fineSweep.maximumAbsoluteMomentNm,
+      2,
+    );
+    expect(coarseSweep.maximumAbsoluteDeflectionM).toBeCloseTo(
+      fineSweep.maximumAbsoluteDeflectionM,
+      2,
+    );
+  });
+
+  it('rejects invalid moving axle configurations', () => {
+    expect(() =>
+      calculateMovingLoadEnvelope(
+        beam,
+        [{ loadN: 10_000, offsetM: 1 }],
+      ),
+    ).toThrow(/leading axle/);
+    expect(() =>
+      calculateMovingLoadEnvelope(
+        beam,
+        [
+          { loadN: 10_000, offsetM: 0 },
+          { loadN: -1, offsetM: 2 },
+        ],
+      ),
+    ).toThrow(/positive finite load/);
   });
 
   it('returns zero response for zero loads', () => {

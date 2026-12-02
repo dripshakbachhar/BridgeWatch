@@ -56,6 +56,7 @@ export default function BridgeExplorerView({
     () => matches.filter((record) => record.coordinate !== null),
     [matches]
   );
+  const markerRecords = matchedCoordinates;
   const markerRecords = useMemo(() => {
     const limited = matchedCoordinates.slice(0, MARKER_LIMIT);
     if (

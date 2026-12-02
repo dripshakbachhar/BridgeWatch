@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { PLATFORM_SECTIONS, type PlatformSection } from '../types/navigation';
+import {
+  PLATFORM_SECTIONS,
+  PRIMARY_NAVIGATION,
+  type PlatformSection
+} from '../types/navigation';
 
 describe('platform navigation & architecture contracts', () => {
+  it('defines the current platform sections and seven primary workspaces', () => {
   it('defines all 10 platform sections', () => {
     const expectedSections: PlatformSection[] = [
       'overview',
@@ -10,17 +15,28 @@ describe('platform navigation & architecture contracts', () => {
       'simulator',
       'monitoring',
       'environmental',
+      'projects',
       'condition',
       'deterioration',
       'maintenance',
       'research'
     ];
 
+    expect(Object.keys(PLATFORM_SECTIONS)).toHaveLength(11);
     expect(Object.keys(PLATFORM_SECTIONS)).toHaveLength(10);
     for (const sectionId of expectedSections) {
       expect(PLATFORM_SECTIONS[sectionId]).toBeDefined();
       expect(PLATFORM_SECTIONS[sectionId].id).toBe(sectionId);
     }
+    expect(PRIMARY_NAVIGATION).toEqual([
+      'overview',
+      'atlas',
+      'registry',
+      'simulator',
+      'environmental',
+      'projects',
+      'research'
+    ]);
   });
 
   it('correctly categorizes active prototype vs planned modules', () => {
@@ -66,6 +82,7 @@ describe('platform navigation & architecture contracts', () => {
     // Environmental intelligence must refer to external feed
     expect(PLATFORM_SECTIONS.environmental.status).toBe('external-feed');
     expect(PLATFORM_SECTIONS.environmental.description).toContain('USGS ComCat');
+    expect(PLATFORM_SECTIONS.projects.description).toContain('No unverified project records');
   });
 
   it('correctly maps module categories', () => {

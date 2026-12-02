@@ -13,6 +13,8 @@
 | Hydrology and streamflow | [Government Hydrology portal](https://hydrology.gov.np/) | River watch, rainfall watch, streamflow and flood-forecast information | Candidate official source. Public display is confirmed; direct machine-readable access and reuse terms remain to be verified. |
 | Meteorological and hydrological observations | [Department of Hydrology and Meteorology data service](https://www.dhm.gov.np/request-data) | Official observation datasets through a formal request process | Permission-gated. Obtain and preserve the applicable terms before importing, storing, redistributing or publishing any supplied data. |
 | Earthquake events | [USGS FDSN Event API](https://earthquake.usgs.gov/fdsnws/event/1/) | Queryable earthquake catalogue, including GeoJSON responses | **Integrated** in Environmental Intelligence and as an optional map overlay for regional context. Events are not bridge-specific damage evidence. |
+| Infrastructure project status | [Department of Roads](https://dor.gov.np/) | Official notices and published project information | **Not integrated.** The public portal is not treated as a structured, stable project feed. BridgeWatch does not publish inferred project status, budgets, schedules or completion percentages. |
+| Disaster and road context | [BIPAD Portal – real-time dashboard](https://bipadportal.gov.np/realtime/) | Publicly displayed hazard and road-watch context | **Not integrated.** No documented, permitted project or bridge-event API has been established; the dashboard is not scraped. |
 | National geospatial layers | [National Geoportal](https://www.nationalgeoportal.gov.np/) | Government geospatial datasets, metadata, map services and downloads | Dataset-by-dataset review required. Some downloads require login. Record publisher, metadata, license/terms, version and date before use. |
 | Administrative boundaries | [LocalBoundaries of Nepal](https://localboundries.oknp.org/download/) | 7 provinces, 77 districts and local-level boundaries in GeoJSON/TopoJSON and other formats | Candidate, not currently integrated. The catalog states WGS84 (EPSG:4326) and CC BY 4.0. Note: its district polygons are dissolved from local-level boundaries; retain that provenance and verify the exact release before use. |
 | Nepal geospatial catalogue | [GeoNepal](https://geonepal.info/) | Discovery of transportation, boundaries, disaster, environment and other layers | Discovery catalogue, not blanket permission. Inspect the original publisher and license for every selected layer. |
@@ -64,7 +66,10 @@ A source adapter should preserve, where available:
 5. Administrative boundary overlays remain a candidate, not an integrated layer. Record the exact release and attribution before adding them.
 6. Investigate BIPAD and DHM machine-readable access and permission; keep those adapters disabled until verified.
 7. Add selected National Geoportal / GeoNepal layers only after per-dataset license and metadata review.
+8. For infrastructure projects, establish an authoritative project identifier, documented access and reuse terms, and evidence-backed update cadence before displaying any project record.
 
 ## Important limitation
 
 The existing BridgeWatch structural monitoring engine remains a synthetic-data research prototype until real, asset-specific sensor data and validation are available. External Nepal datasets enrich geographic and environmental context; they do not turn synthetic sensor simulations into real structural monitoring.
+
+The Events & Hazards workspace currently integrates USGS ComCat earthquake reports only. It does not claim live flood, rainfall, river-level, landslide, road-closure or bridge-damage feeds. The Infrastructure Projects workspace links to official portals and reports the lack of an integrated project register; a portal link is not a project-data integration.

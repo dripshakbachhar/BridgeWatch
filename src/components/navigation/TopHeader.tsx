@@ -1,27 +1,40 @@
-import React from 'react';
+import GlobalBridgeSearch from './GlobalBridgeSearch';
 
 interface TopHeaderProps {
   activeSectionTitle?: string;
+  onSelectBridge: (sourceRecordId: string) => void;
 }
 
-export default function TopHeader({ activeSectionTitle }: TopHeaderProps) {
+export default function TopHeader({
+  activeSectionTitle,
+  onSelectBridge
+}: TopHeaderProps) {
   return (
     <header className="topbar">
-      <div>
-        <div className="eyebrow">
-          NEPAL BRIDGE INTELLIGENCE & STRUCTURAL HEALTH MONITORING
+      <div className="brand-lockup">
+        <img
+          className="brand-mark"
+          src="/bridgewatch-mark.png"
+          alt=""
+          width="56"
+          height="56"
+        />
+        <div>
+          <div className="eyebrow">NEPAL BRIDGE INTELLIGENCE</div>
+          <h1>BridgeWatch</h1>
+          <p className="subtitle">
+            Source-backed bridge context, transparent evidence, and reproducible engineering
+            research.
+          </p>
         </div>
-
-        <h1>BridgeWatch</h1>
-
-        <p className="subtitle">
-          Engineering decision-support platform for multi-sensor bridge structural
-          health monitoring, regional hazard intelligence, and infrastructure resilience.
-        </p>
       </div>
 
       <div className="topbar-status-group">
+        <GlobalBridgeSearch onSelectRecord={onSelectBridge} />
         <div className="status-badge-container">
+          <span className="platform-phase-pill">ENGINEERING PLATFORM</span>
+          <span className="provenance-pill provenance-pill-external">
+            SRN: HISTORICAL · UNVERIFIED
           <span className="platform-phase-pill">NEPAL BRIDGE MVP</span>
           <span className="provenance-pill provenance-pill-external">
             SRN: SOURCE-LISTED
@@ -33,7 +46,7 @@ export default function TopHeader({ activeSectionTitle }: TopHeaderProps) {
             BEAM: ILLUSTRATIVE MODEL
           </span>
           <span className="provenance-pill provenance-pill-external">
-            HAZARD: USGS LIVE API
+            SEISMICITY: USGS FEED
           </span>
         </div>
         {activeSectionTitle && (
