@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { getBridgePhotos } from '../../data/bridgePhotos';
+import { getBridgeDataCompleteness } from '../../registry/completeness';
 import type { BridgeInventoryRecord } from '../../registry/types';
 import AssistantPanel from '../assistant/AssistantPanel';
 import { bridgeEvidence } from '../../ai/evidence';
