@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchNepalEarthquakes } from '../../data/providers/usgsEarthquakes';
 import type { UsgsEarthquakeSnapshot } from '../../data/providers/usgsEarthquakes';
+import { getEarthquakeFeedAvailability } from './feedStatus';
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 const STALE_AFTER_MS = 15 * 60 * 1000;
@@ -75,11 +76,11 @@ export default function EarthquakeFeedPanel() {
     snapshot !== null &&
     clock - snapshot.fetchedAt > STALE_AFTER_MS;
 
-  const availability = !snapshot
-    ? 'UNAVAILABLE'
-    : isStale
-      ? 'STALE'
-      : 'LIVE';
+  const availability = getEarthquakeFeedAvailability({
+    hasSnapshot: snapshot !== null,
+    loading,
+    stale: isStale
+  });
 
   return (
     <section className="panel external-data-panel" aria-labelledby="earthquake-feed-title">
