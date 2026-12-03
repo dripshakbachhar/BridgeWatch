@@ -227,14 +227,8 @@ Assistant.
   source coordinates and shows at most 12 matching records in its adjacent quick-select list.
   Search and province/district filters do not change the normalized dataset.
 - **Registry and profiles:** the Registry paginates at 25 records and can compare source attributes.
-  The selected bridge workspace separates overview, source attributes, licensed-photo evidence,
-  illustrative analysis, monitoring availability, and inspection/event history. Its completeness
-  indicator counts ten inventory fields reported in the source; it is not a condition or safety
-  score. Province is inferred from district and identified as such; missing dimensions,
-  construction year, and inspection history are not invented. Record comparison identifies
-  inferred province and source-reported coordinates, treats unknown values as missing, and shows
-  the same source-field completeness count. Full-image viewing retains links to the original
-  Commons item and license attribution.
+  Profile details preserve source IDs, missing fields, record status and provenance. Province is
+  inferred from district; dimensions, construction year and inspection history are not invented.
 - **Images:** `src/data/bridgePhotos.ts` associates documented Wikimedia Commons images only with
   source record `10/H001/075` (Koshi Barrage), displaying per-image attribution and license.
 - **Events and projects:** USGS ComCat is the only live hazard feed, limited to regional earthquake
@@ -259,22 +253,8 @@ Assistant.
   uniform load; maximum moment uses load discontinuities and zero-shear locations, while maximum
   deflection uses an analytical slope root. The moving-axle envelope is quasi-static, uses a
   200-interval spatial grid and a configurable movement step, and has no vehicle dynamics, impact
-  amplification or fatigue model. The visualization supports perspective and side views,
-  undeformed/deformed geometry, a scenario-relative response intensity view, load/support
-  visibility controls, and a span-position inspector synchronized with response diagrams. At a
-  point load, inspection reports both sides of the shear discontinuity. The 3D deformation scale is
-  visual exaggeration; response colors are not damage or capacity indicators. If WebGL is
-  unavailable, a schematic profile and numeric results remain available. Named scenarios are
-  stored locally in the current browser and include inputs plus calculated static and moving-load
-  summary outputs. They are not uploaded or treated as bridge condition evidence. Baseline
-  comparison shows absolute and relative changes; percentage change is unavailable when the
-  baseline is zero. JSON reports preserve inputs, assumptions and outputs. None of these results
-  are bridge-calibrated.
-- **Evidence boundaries:** no bridge-linked sensor assignment, inspection dataset, maintenance
-  history, or confirmed bridge-event feed is integrated. Regional USGS earthquakes remain hazard
-  context and are not represented as events affecting a selected bridge. The workspace states
-  these data gaps explicitly; synthetic telemetry remains separate and is not associated with the
-  selected SRN record.
+  amplification or fatigue model. The 3D deformation scale is visual exaggeration. JSON reports
+  preserve the inputs, assumptions and outputs. None of these results are bridge-calibrated.
 - **Data Sources:** the provenance register distinguishes historical source listings, public live
   feeds, synthetic telemetry, and model outputs, and shows the SRN manifest’s committed-byte size
   and SHA-256. Source-listed records and live events do not establish current bridge condition.

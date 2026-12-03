@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { getBridgePhotos } from '../../data/bridgePhotos';
 import type { BridgeInventoryRecord } from '../../registry/types';
-import { getBridgeDataCompleteness } from '../../registry/completeness';
 import AssistantPanel from '../assistant/AssistantPanel';
 import { bridgeEvidence } from '../../ai/evidence';
 
@@ -323,6 +322,13 @@ export default function BridgeProfileCard({
         </a>
       </div>
 
+      <button type="button" className="btn-primary bridge-simulate-button" onClick={onLaunchSimulator}>
+        Open illustrative beam simulator
+      </button>
+      <p className="bridge-simulator-caveat">
+        The simulator is not calibrated to this bridge; source dimensions and material properties
+        are insufficient for a bridge-specific structural assessment.
+      </p>
       <AssistantPanel
         mode="bridge-profile"
         evidence={bridgeEvidence(record)}

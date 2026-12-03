@@ -18,7 +18,6 @@ import {
 import { requireBridgeRecord } from '../../data/bridges';
 import AssistantPanel from '../assistant/AssistantPanel';
 import { simulationEvidence } from '../../ai/evidence';
-import type { BeamResponseKind, BeamViewMode } from '../engineering/BeamScene3D';
 
 interface BeamSimulatorViewProps {
   selectedRecordId: string;
