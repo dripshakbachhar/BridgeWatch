@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import BeamDiagram from '../engineering/BeamDiagrams';
 import {
   calculateMovingLoadEnvelope,
@@ -8,26 +8,20 @@ import {
   type BeamResponse,
   type SimplySupportedBeamInput,
 } from '../../engineering/beam';
+import { inspectBeamResponse } from '../../engineering/beamInspection';
+import {
+  parseSavedBeamScenarios,
+  type AxleFields,
+  type SavedBeamScenario,
+  type ScenarioFields,
+} from '../../engineering/beamScenarios';
 import { requireBridgeRecord } from '../../data/bridges';
 import AssistantPanel from '../assistant/AssistantPanel';
 import { simulationEvidence } from '../../ai/evidence';
+import type { BeamResponseKind, BeamViewMode } from '../engineering/BeamScene3D';
 
 interface BeamSimulatorViewProps {
   selectedRecordId: string;
-}
-
-interface ScenarioFields {
-  spanM: string;
-  elasticModulusGPa: string;
-  momentOfInertiaM4: string;
-  pointLoadKN: string;
-  pointLoadPositionM: string;
-  uniformLoadKNPerM: string;
-}
-
-interface AxleFields {
-  loadKN: string;
-  offsetM: string;
 }
 
 const DEFAULT_FIELDS: ScenarioFields = {
@@ -45,6 +39,15 @@ const DEFAULT_AXLES: AxleFields[] = [
 ];
 
 const BeamScene3D = lazy(() => import('../engineering/BeamScene3D'));
+const SCENARIOS_STORAGE_KEY = 'bridgewatch.beam-scenarios.v1';
+
+function isBeamViewMode(value: string): value is BeamViewMode {
+  return ['perspective', 'side', 'undeformed', 'deformed', 'response'].includes(value);
+}
+
+function isBeamResponseKind(value: string): value is BeamResponseKind {
+  return ['shear', 'moment', 'deflection'].includes(value);
+}
 
 function toModelInput(fields: ScenarioFields): SimplySupportedBeamInput {
   const parseField = (value: string): number =>
@@ -176,10 +179,38 @@ export default function BeamSimulatorView({ selectedRecordId }: BeamSimulatorVie
   const [movementStepM, setMovementStepM] = useState('0.25');
   const [deformationScale, setDeformationScale] = useState(1000);
   const [resetToken, setResetToken] = useState(0);
+  const [viewMode, setViewMode] = useState<BeamViewMode>('perspective');
+  const [responseKind, setResponseKind] = useState<BeamResponseKind>('moment');
+  const [showLoads, setShowLoads] = useState(true);
+  const [showSupports, setShowSupports] = useState(true);
+  const [inspectionPositionM, setInspectionPositionM] = useState(10);
+  const [savedScenarios, setSavedScenarios] = useState<SavedBeamScenario[]>([]);
+  const [scenarioName, setScenarioName] = useState('');
+  const [scenarioNotice, setScenarioNotice] = useState<string | null>(null);
   const calculated = useMemo(() => calculateIfValid(fields), [fields]);
   const baseline = useMemo(() => calculateIfValid(baselineFields), [baselineFields]);
   const response = calculated.response;
   const spanM = response?.input.spanM ?? 0;
+  const responseMaximum =
+    response === null
+      ? 0
+      : response.samples.reduce((maximum, sample) => {
+          const value =
+            responseKind === 'shear'
+              ? sample.shearForceN / 1000
+              : responseKind === 'moment'
+                ? sample.bendingMomentNm / 1000
+                : sample.deflectionM * 1000;
+          return Math.max(maximum, Math.abs(value));
+        }, 0);
+  const responseUnit =
+    responseKind === 'shear' ? 'kN' : responseKind === 'moment' ? 'kN·m' : 'mm';
+  const inspectionPosition = response
+    ? Math.min(inspectionPositionM, response.input.spanM)
+    : null;
+  const inspection = response && inspectionPosition !== null
+    ? inspectBeamResponse(response, inspectionPosition)
+    : null;
   const movingLoad = useMemo(
     () =>
       response
@@ -187,6 +218,19 @@ export default function BeamSimulatorView({ selectedRecordId }: BeamSimulatorVie
         : { envelope: null, errors: [] },
     [axles, movementStepM, response],
   );
+
+  useEffect(() => {
+    try {
+      const serialized = window.localStorage.getItem(SCENARIOS_STORAGE_KEY);
+      if (serialized) setSavedScenarios(parseSavedBeamScenarios(serialized));
+    } catch (error) {
+      setScenarioNotice(
+        `Saved scenarios could not be loaded: ${
+          error instanceof Error ? error.message : 'browser storage is unavailable.'
+        }`,
+      );
+    }
+  }, []);
 
   function updateField(field: keyof ScenarioFields, value: string): void {
     setFields((current) => ({ ...current, [field]: value }));
@@ -217,6 +261,71 @@ export default function BeamSimulatorView({ selectedRecordId }: BeamSimulatorVie
       if (remaining.length > 0) remaining[0] = { ...remaining[0], offsetM: '0' };
       return remaining;
     });
+  }
+
+  function persistScenarios(nextScenarios: SavedBeamScenario[]): void {
+    try {
+      window.localStorage.setItem(SCENARIOS_STORAGE_KEY, JSON.stringify(nextScenarios));
+      setSavedScenarios(nextScenarios);
+      setScenarioNotice(null);
+    } catch (error) {
+      setScenarioNotice(
+        `Scenario changes were not saved: ${
+          error instanceof Error ? error.message : 'browser storage is unavailable.'
+        }`,
+      );
+    }
+  }
+
+  function saveScenario(): void {
+    const name = scenarioName.trim();
+    if (!name) {
+      setScenarioNotice('Enter a name before saving this scenario.');
+      return;
+    }
+    const scenario: SavedBeamScenario = {
+      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      name,
+      savedAt: new Date().toISOString(),
+      fields: { ...fields },
+      baselineFields: { ...baselineFields },
+      axles: axles.map((axle) => ({ ...axle })),
+      movementStepM,
+      deformationScale,
+      model: 'Linear elastic, small-deflection, simply supported Euler-Bernoulli beam; moving axle response is quasi-static.',
+      outputs: response
+        ? {
+            leftReactionN: response.leftReactionN,
+            rightReactionN: response.rightReactionN,
+            maximumAbsoluteDeflectionM: response.maximumAbsoluteDeflectionM,
+            maximumAbsoluteMomentNm: response.maximumAbsoluteMomentNm,
+          }
+        : null,
+      movingLoadOutputs: movingLoad.envelope
+        ? {
+            maximumAbsoluteMomentNm: movingLoad.envelope.maximumAbsoluteMomentNm,
+            maximumAbsoluteMomentPositionM: movingLoad.envelope.maximumAbsoluteMomentPositionM,
+            maximumAbsoluteDeflectionM: movingLoad.envelope.maximumAbsoluteDeflectionM,
+            maximumAbsoluteDeflectionPositionM: movingLoad.envelope.maximumAbsoluteDeflectionPositionM,
+            movementStepM: movingLoad.envelope.movementStepM,
+          }
+        : null,
+    };
+    persistScenarios([scenario, ...savedScenarios]);
+  }
+
+  function loadScenario(scenario: SavedBeamScenario): void {
+    setFields({ ...scenario.fields });
+    setBaselineFields({ ...scenario.baselineFields });
+    setAxles(scenario.axles.map((axle) => ({ ...axle })));
+    setMovementStepM(scenario.movementStepM);
+    setDeformationScale(scenario.deformationScale);
+    setScenarioName(scenario.name);
+    setScenarioNotice(`Loaded “${scenario.name}”. The outputs are recalculated from its saved inputs.`);
+  }
+
+  function deleteScenario(scenarioId: string): void {
+    persistScenarios(savedScenarios.filter((scenario) => scenario.id !== scenarioId));
   }
 
   function downloadReport(): void {
@@ -307,7 +416,7 @@ export default function BeamSimulatorView({ selectedRecordId }: BeamSimulatorVie
         <div className="panel-heading">
           <div>
             <div className="eyebrow">STRUCTURAL ANALYSIS · LINEAR STATIC MODEL</div>
-            <h2>Simply supported beam simulator</h2>
+            <h2>Bridge analysis workspace</h2>
           </div>
           <span className="beam-illustrative-badge">ILLUSTRATIVE · NOT A DIGITAL TWIN</span>
         </div>
@@ -354,8 +463,8 @@ export default function BeamSimulatorView({ selectedRecordId }: BeamSimulatorVie
         <section className="panel beam-scene-panel" aria-labelledby="beam-scene-title">
           <div className="panel-heading">
             <div>
-              <div className="eyebrow">INTERACTIVE GEOMETRY</div>
-              <h2 id="beam-scene-title">Deformed beam view</h2>
+              <div className="eyebrow">SCENARIO RESPONSE VISUALIZATION</div>
+              <h2 id="beam-scene-title">Interactive structural response</h2>
             </div>
             <button
               type="button"
@@ -365,8 +474,56 @@ export default function BeamSimulatorView({ selectedRecordId }: BeamSimulatorVie
               Reset camera
             </button>
           </div>
+          <div className="beam-visualization-controls">
+            <label>
+              View
+              <select
+                value={viewMode}
+                onChange={(event) => {
+                  if (isBeamViewMode(event.target.value)) setViewMode(event.target.value);
+                }}
+              >
+                <option value="perspective">3D perspective</option>
+                <option value="side">Side elevation</option>
+                <option value="undeformed">Undeformed reference</option>
+                <option value="deformed">Deformed shape</option>
+                <option value="response">Response intensity</option>
+              </select>
+            </label>
+            <label>
+              Response field
+              <select
+                value={responseKind}
+                onChange={(event) => {
+                  if (isBeamResponseKind(event.target.value)) setResponseKind(event.target.value);
+                }}
+                disabled={viewMode !== 'response'}
+              >
+                <option value="shear">Shear force</option>
+                <option value="moment">Bending moment</option>
+                <option value="deflection">Vertical deflection</option>
+              </select>
+            </label>
+            <label className="beam-visibility-toggle">
+              <input type="checkbox" checked={showLoads} onChange={(event) => setShowLoads(event.target.checked)} />
+              Loads
+            </label>
+            <label className="beam-visibility-toggle">
+              <input type="checkbox" checked={showSupports} onChange={(event) => setShowSupports(event.target.checked)} />
+              Supports
+            </label>
+          </div>
           <Suspense fallback={<div className="beam-scene-frame beam-scene-loading" role="status">Loading interactive 3D model…</div>}>
-            <BeamScene3D response={response} deformationScale={deformationScale} resetToken={resetToken} />
+            <BeamScene3D
+              response={response}
+              deformationScale={deformationScale}
+              resetToken={resetToken}
+              mode={viewMode}
+              responseKind={responseKind}
+              inspectionPositionM={inspectionPosition}
+              showLoads={showLoads}
+              showSupports={showSupports}
+            />
           </Suspense>
           <div className="beam-scene-controls">
             <label htmlFor="deformation-scale">
@@ -381,12 +538,56 @@ export default function BeamSimulatorView({ selectedRecordId }: BeamSimulatorVie
               value={deformationScale}
               onChange={(event) => setDeformationScale(Number(event.target.value))}
             />
-            <span>Drag to orbit · scroll to zoom · dashed line is undeformed reference</span>
+            <span>Drag to orbit · scroll to zoom · the dashed line is the undeformed reference.</span>
           </div>
           <p className="beam-exaggeration-note">
             Vertical displacement is visually multiplied by {deformationScale}×. The displayed
-            shape is a magnified representation of the calculated static deflection.
+            shape is a magnified representation of the calculated static deflection; it is not
+            to scale. Response colors are relative to the selected response field in this scenario,
+            not damage or capacity indicators.
           </p>
+          {viewMode === 'response' && (
+            <div className="beam-response-scale" aria-label={`Response intensity from 0 to ${responseMaximum.toFixed(2)} ${responseUnit}`}>
+              <span>0</span>
+              <div aria-hidden="true" />
+              <span>{responseMaximum.toFixed(2)} {responseUnit}</span>
+            </div>
+          )}
+          <div className="beam-inspection-controls">
+            <label htmlFor="beam-inspection-position">
+              Inspect span position: <strong>{inspectionPosition?.toFixed(2) ?? '—'} m</strong>
+            </label>
+            <input
+              id="beam-inspection-position"
+              type="range"
+              min="0"
+              max={Math.max(spanM, 0.01)}
+              step={Math.max(spanM / 500, 0.01)}
+              value={inspectionPosition ?? 0}
+              disabled={!response}
+              onChange={(event) => setInspectionPositionM(Number(event.target.value))}
+            />
+            {inspection && (
+              <div className="beam-inspection-results" aria-live="polite">
+                <strong>
+                  {inspection.atSupport
+                    ? inspection.positionM === 0 ? 'Left support' : 'Right support'
+                    : inspection.pointLoadN > 0
+                      ? `At point load · ${formatKilonewtons(inspection.pointLoadN)}`
+                      : 'Interior section'}
+                </strong>
+                <span>Shear: {formatKilonewtons(inspection.shearForceN)}</span>
+                {inspection.shearBeforeN !== null && inspection.shearAfterN !== null && (
+                  <span>
+                    Shear jump: {formatKilonewtons(inspection.shearBeforeN)} before ·{' '}
+                    {formatKilonewtons(inspection.shearAfterN)} after
+                  </span>
+                )}
+                <span>Bending moment: {formatKilonewtonMetres(inspection.bendingMomentNm)}</span>
+                <span>Deflection: {formatMillimetres(inspection.deflectionM)}</span>
+              </div>
+            )}
+          </div>
         </section>
       </div>
 
@@ -541,9 +742,9 @@ export default function BeamSimulatorView({ selectedRecordId }: BeamSimulatorVie
               <span className="small-tag">Static response</span>
             </div>
             <div className="beam-diagrams-grid">
-              <BeamDiagram response={response} kind="shear" />
-              <BeamDiagram response={response} kind="moment" />
-              <BeamDiagram response={response} kind="deflection" />
+              <BeamDiagram response={response} kind="shear" inspectionPositionM={inspectionPosition} />
+              <BeamDiagram response={response} kind="moment" inspectionPositionM={inspectionPosition} />
+              <BeamDiagram response={response} kind="deflection" inspectionPositionM={inspectionPosition} />
             </div>
           </section>
         </>
@@ -567,6 +768,58 @@ export default function BeamSimulatorView({ selectedRecordId }: BeamSimulatorVie
             </button>
           </div>
         </div>
+        <div className="beam-scenario-library">
+          <label>
+            Scenario name
+            <input
+              type="text"
+              maxLength={80}
+              value={scenarioName}
+              onChange={(event) => setScenarioName(event.target.value)}
+              placeholder="e.g. Baseline axle case"
+            />
+          </label>
+          <button type="button" className="map-control-button" onClick={saveScenario}>
+            Save inputs and calculated outputs locally
+          </button>
+          <p>Scenarios stay in this browser only; they are not uploaded or linked to bridge condition.</p>
+        </div>
+        {scenarioNotice && <p className="beam-scenario-notice" role="status">{scenarioNotice}</p>}
+        {savedScenarios.length > 0 && (
+          <ul className="beam-saved-scenario-list" aria-label="Saved beam scenarios">
+            {savedScenarios.map((scenario) => (
+              <li key={scenario.id}>
+                <div>
+                  <strong>{scenario.name}</strong>
+                  <small>{new Date(scenario.savedAt).toLocaleString()} · {scenario.model}</small>
+                  {scenario.outputs ? (
+                    <small>
+                      Saved maximum moment {formatKilonewtonMetres(scenario.outputs.maximumAbsoluteMomentNm)} ·
+                      deflection {formatMillimetres(scenario.outputs.maximumAbsoluteDeflectionM)}
+                    </small>
+                  ) : (
+                    <small>No calculated output was available when saved.</small>
+                  )}
+                  {scenario.movingLoadOutputs && (
+                    <small>
+                      Moving envelope · {formatKilonewtonMetres(scenario.movingLoadOutputs.maximumAbsoluteMomentNm)} max moment ·
+                      {formatMillimetres(scenario.movingLoadOutputs.maximumAbsoluteDeflectionM)} max deflection ·
+                      {scenario.movingLoadOutputs.movementStepM} m sweep step
+                    </small>
+                  )}
+                </div>
+                <div>
+                  <button type="button" className="map-control-button" onClick={() => loadScenario(scenario)}>
+                    Load
+                  </button>
+                  <button type="button" className="map-control-button" onClick={() => deleteScenario(scenario.id)}>
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
         {!response || !baseline.response ? (
           <p className="beam-validation-errors" role="status">
             Valid active and baseline parameters are required to compare or export a report.
@@ -576,7 +829,13 @@ export default function BeamSimulatorView({ selectedRecordId }: BeamSimulatorVie
             <div className="table-wrap">
               <table className="beam-comparison-table" aria-label="Beam scenario comparison">
                 <thead>
-                  <tr><th scope="col">Response</th><th scope="col">Baseline</th><th scope="col">Active</th><th scope="col">Change</th></tr>
+                  <tr>
+                    <th scope="col">Response</th>
+                    <th scope="col">Baseline</th>
+                    <th scope="col">Active</th>
+                    <th scope="col">Absolute change</th>
+                    <th scope="col">Relative change</th>
+                  </tr>
                 </thead>
                 <tbody>
                   <ComparisonRow label="Left reaction" baseline={baseline.response.leftReactionN / 1000} active={response.leftReactionN / 1000} unit="kN" />
@@ -683,12 +942,18 @@ function ComparisonRow({
   unit: string;
 }) {
   const change = active - baseline;
+  const percentageChange = baseline === 0 ? null : (change / Math.abs(baseline)) * 100;
   return (
     <tr>
       <th scope="row">{label}</th>
       <td>{baseline.toFixed(3)} {unit}</td>
       <td>{active.toFixed(3)} {unit}</td>
       <td>{change >= 0 ? '+' : ''}{change.toFixed(3)} {unit}</td>
+      <td>
+        {percentageChange === null
+          ? '— (zero baseline)'
+          : `${percentageChange >= 0 ? '+' : ''}${percentageChange.toFixed(1)}%`}
+      </td>
     </tr>
   );
 }
