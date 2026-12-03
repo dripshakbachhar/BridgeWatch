@@ -5,6 +5,7 @@ type BeamDiagramKind = 'shear' | 'moment' | 'deflection';
 interface BeamDiagramProps {
   response: BeamResponse;
   kind: BeamDiagramKind;
+  inspectionPositionM?: number | null;
 }
 
 const diagramConfig: Record<
@@ -34,7 +35,11 @@ const diagramConfig: Record<
   },
 };
 
-export default function BeamDiagram({ response, kind }: BeamDiagramProps) {
+export default function BeamDiagram({
+  response,
+  kind,
+  inspectionPositionM = null,
+}: BeamDiagramProps) {
   const config = diagramConfig[kind];
   const values = response.samples.map((sample) => Number(sample[config.key]) / config.divisor);
   const maxMagnitude = Math.max(...values.map(Math.abs));
@@ -68,6 +73,15 @@ export default function BeamDiagram({ response, kind }: BeamDiagramProps) {
         <line x1={left} y1={centerY} x2={right} y2={centerY} className="beam-diagram-zero" />
         <line x1={left} y1="22" x2={left} y2="192" className="beam-diagram-axis" />
         <line x1={right} y1="22" x2={right} y2="192" className="beam-diagram-axis" />
+        {inspectionPositionM !== null && (
+          <line
+            x1={left + (inspectionPositionM / response.input.spanM) * (right - left)}
+            y1="22"
+            x2={left + (inspectionPositionM / response.input.spanM) * (right - left)}
+            y2="192"
+            className="beam-diagram-inspection"
+          />
+        )}
         <path d={path} fill="none" stroke={config.color} strokeWidth="3" vectorEffect="non-scaling-stroke" />
         <text x={left} y="18" className="beam-diagram-label">{maxLabel}</text>
         <text x={left} y="210" className="beam-diagram-label">{minLabel}</text>

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BRIDGE_RECORDS, COORDINATED_BRIDGES } from '../data/bridges';
 import { BRIDGE_DATASET } from '../data/bridgeDataset';
 import { getBridgePhotos } from '../data/bridgePhotos';
+import { getBridgeDataCompleteness } from '../registry/completeness';
+import { buildBridgeComparisonRows } from '../registry/comparison';
 
 describe('SRN bridge source data', () => {
   it('keeps the dataset source-reported and identifies the curated coordinate match', () => {
@@ -26,5 +28,35 @@ describe('SRN bridge source data', () => {
     expect(photos.every((photo) => photo.commonsUrl.includes('commons.wikimedia.org'))).toBe(true);
     expect(photos.every((photo) => photo.license.startsWith('CC BY-SA'))).toBe(true);
     expect(getBridgePhotos('04/H001/001')).toHaveLength(0);
+  });
+
+  it('reports source-field completeness without treating inferred fields as source data', () => {
+    const record = BRIDGE_RECORDS.find(
+      (bridge) => bridge.sourceRecordId === '10/H001/075',
+    );
+    expect(record).toBeDefined();
+    const completeness = getBridgeDataCompleteness(record!);
+
+    expect(completeness.totalCount).toBe(10);
+    expect(completeness.reportedCount).toBe(
+      completeness.fields.filter((field) => field.reported).length,
+    );
+    expect(completeness.fields.find((field) => field.label === 'Coordinates')?.reported).toBe(true);
+    expect(completeness.fields.find((field) => field.label === 'Width')?.reported).toBe(false);
+    expect(completeness.fields.find((field) => field.label === 'Construction year')?.reported).toBe(false);
+  });
+
+  it('labels inferred and missing fields explicitly in record comparisons', () => {
+    const record = BRIDGE_RECORDS.find(
+      (bridge) => bridge.sourceRecordId === '10/H001/075',
+    );
+    expect(record).toBeDefined();
+    const rows = buildBridgeComparisonRows(record!, record!);
+    const rowValue = (label: string) => rows.find((row) => row.label === label)?.left;
+
+    expect(rowValue('Province (inferred)')).toContain('(inferred from district)');
+    expect(rowValue('Width (m)')).toBe('Not recorded');
+    expect(rowValue('Construction year')).toBe('Not recorded');
+    expect(rowValue('Source-field completeness')).toMatch(/^\d+\/10 fields$/);
   });
 });

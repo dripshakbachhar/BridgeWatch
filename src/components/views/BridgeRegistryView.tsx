@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { BRIDGE_RECORDS, requireBridgeRecord } from '../../data/bridges';
 import { searchBridgeRecords } from '../../data/bridgeSearch';
+import { buildBridgeComparisonRows } from '../../registry/comparison';
 import type { BridgeInventoryRecord } from '../../registry/types';
 import BridgeProfileCard from '../registry/BridgeProfileCard';
 
@@ -11,32 +12,6 @@ interface BridgeRegistryViewProps {
 }
 
 const PAGE_SIZE = 25;
-
-function comparisonRows(
-  left: BridgeInventoryRecord,
-  right: BridgeInventoryRecord,
-): Array<{ label: string; left: string; right: string }> {
-  const display = (value: string | number | null | undefined) =>
-    value === null || value === undefined || value === '' ? 'Not recorded' : String(value);
-  const coordinate = (record: BridgeInventoryRecord) =>
-    record.coordinate
-      ? `${record.coordinate.latitude.toFixed(5)}, ${record.coordinate.longitude.toFixed(5)}`
-      : 'Unavailable';
-
-  return [
-    { label: 'Source ID', left: left.sourceRecordId, right: right.sourceRecordId },
-    { label: 'Province', left: display(left.admin.province), right: display(right.admin.province) },
-    { label: 'District', left: display(left.admin.district), right: display(right.admin.district) },
-    { label: 'Local level', left: display(left.admin.localLevel), right: display(right.admin.localLevel) },
-    { label: 'Structural type', left: left.structuralType, right: right.structuralType },
-    { label: 'Road class', left: left.roadClass, right: right.roadClass },
-    { label: 'Length (m)', left: display(left.lengthM), right: display(right.lengthM) },
-    { label: 'Width (m)', left: display(left.widthM), right: display(right.widthM) },
-    { label: 'Span count', left: display(left.spanCount), right: display(right.spanCount) },
-    { label: 'Coordinates', left: coordinate(left), right: coordinate(right) },
-    { label: 'Source status', left: left.status, right: right.status },
-  ];
-}
 
 export default function BridgeRegistryView({
   selectedRecordId,
@@ -218,7 +193,7 @@ export default function BridgeRegistryView({
                   </tr>
                 </thead>
                 <tbody>
-                  {comparisonRows(selectedRecord, comparisonRecord).map((row) => (
+                  {buildBridgeComparisonRows(selectedRecord, comparisonRecord).map((row) => (
                     <tr key={row.label}>
                       <th scope="row">{row.label}</th>
                       <td>{row.left}</td>
