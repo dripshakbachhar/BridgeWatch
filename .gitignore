@@ -1,8 +1,8 @@
-node_modules
-dist
-.next
-out
-.vite
+node_modules/
+.next/
+out/
+coverage/
 *.log
+*.tsbuildinfo
+.env*.local
 .DS_Store
-.vscode

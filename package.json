@@ -1,32 +1,27 @@
 {
-  "name": "bridgewatch-shm",
-  "private": true,
+  "name": "bridgewatch-website",
   "version": "0.1.0",
-  "type": "module",
+  "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "ingest:srn": "node scripts/ingest-srn.mjs"
+    "lint": "next lint",
+    "test": "vitest run"
   },
   "dependencies": {
-    "leaflet": "1.9.4",
+    "lucide-react": "^0.511.0",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "three": "0.180.0"
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
-    "@types/leaflet": "1.9.20",
+    "@tailwindcss/postcss": "^4.1.10",
     "@types/node": "22.20.7",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "@types/three": "0.180.0",
-    "@vitejs/plugin-react": "6.1.2",
-    "typescript": "7.0.2",
-    "vite": "8.3.5",
-    "vitest": "5.0.3"
+    "tailwindcss": "^4.1.10",
+    "typescript": "5.8.3",
+    "vitest": "^3.2.4"
   }
 }
