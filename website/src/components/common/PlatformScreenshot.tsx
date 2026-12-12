@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { assetPath } from '@/lib/assetPath';
 
 interface PlatformScreenshotProps {
   src: string;
@@ -31,7 +32,7 @@ export default function PlatformScreenshot({
         </div>
         <div className="relative aspect-[16/10] w-full bg-[#081018]">
           <Image
-            src={src}
+            src={assetPath(src)}
             alt={alt}
             fill
             priority={priority}

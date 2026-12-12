@@ -5,6 +5,7 @@ import PlatformScreenshot from '@/components/common/PlatformScreenshot';
 import { ARTICLES } from '@/data/articles';
 import { CAPABILITIES } from '@/data/capabilities';
 import { SITE_CONFIG, VERIFIED_PLATFORM_METRICS } from '@/data/site';
+import { assetPath } from '@/lib/assetPath';
 
 export default function HomePage() {
   const featuredArticles = ARTICLES.slice(0, 3);
@@ -45,7 +46,7 @@ export default function HomePage() {
             <figure className="border border-[var(--bw-rule)] bg-[var(--bw-ivory-soft)] p-3">
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--bw-sandstone)]">
                 <Image
-                  src="/images/nepal/koshi-barrage.jpg"
+                  src={assetPath('/images/nepal/koshi-barrage.jpg')}
                   alt="Koshi Barrage crossing and gated water control infrastructure in Saptari District, Nepal."
                   fill
                   priority

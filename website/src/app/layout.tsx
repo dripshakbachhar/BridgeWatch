@@ -4,6 +4,7 @@ import localFont from 'next/font/local';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import { SITE_CONFIG } from '@/data/site';
+import { assetPath } from '@/lib/assetPath';
 import './globals.css';
 
 const serif = localFont({
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
   },
   description: SITE_CONFIG.description,
   icons: {
-    icon: '/bridgewatch-mark.png',
+    icon: assetPath('/bridgewatch-mark.png'),
   },
   openGraph: {
     title: `${SITE_CONFIG.brandName} — Civil Engineering Research & Infrastructure Intelligence`,

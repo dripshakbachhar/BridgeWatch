@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { SITE_CONFIG } from '@/data/site';
+import { assetPath } from '@/lib/assetPath';
 
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -37,7 +38,7 @@ export default function SiteHeader() {
         >
           <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-sm border border-[var(--bw-rule)] bg-[#081018] p-1">
             <img
-              src="/bridgewatch-mark.png"
+              src={assetPath('/bridgewatch-mark.png')}
               alt=""
               width={32}
               height={32}

@@ -7,6 +7,7 @@ import {
   ProvenanceFlowDiagram,
 } from '@/components/common/EngineeringDiagrams';
 import { ARTICLES, getArticleBySlug } from '@/data/articles';
+import { assetPath } from '@/lib/assetPath';
 
 export function generateStaticParams() {
   return ARTICLES.map((article) => ({ slug: article.slug }));
@@ -74,7 +75,7 @@ export default async function ResearchArticlePage({
       <figure className="mt-10 overflow-hidden border border-[var(--bw-rule)] bg-[var(--bw-ivory-soft)]">
         <div className="bg-[#081018]">
           <img
-            src={article.coverImage.src}
+            src={assetPath(article.coverImage.src)}
             alt={article.coverImage.alt}
             className="aspect-[16/9] w-full object-cover object-top"
           />

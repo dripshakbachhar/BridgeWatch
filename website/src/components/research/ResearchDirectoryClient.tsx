@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { ARTICLE_CATEGORIES, ARTICLES, type ArticleCategory } from '@/data/articles';
+import { assetPath } from '@/lib/assetPath';
 
 export default function ResearchDirectoryClient() {
   const [selectedCategory, setSelectedCategory] = useState<'All' | ArticleCategory>('All');
@@ -53,7 +54,7 @@ export default function ResearchDirectoryClient() {
             <div>
               <div className="overflow-hidden border-b border-[var(--bw-rule)] bg-[#081018]">
                 <img
-                  src={article.coverImage.src}
+                  src={assetPath(article.coverImage.src)}
                   alt={article.coverImage.alt}
                   className="aspect-[16/9] w-full object-cover object-top"
                 />

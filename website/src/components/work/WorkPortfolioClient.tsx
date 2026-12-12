@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PROJECTS, WORK_CATEGORIES, type WorkCategory } from '@/data/projects';
+import { assetPath } from '@/lib/assetPath';
 
 export default function WorkPortfolioClient() {
   const [selectedCategory, setSelectedCategory] = useState<'All' | WorkCategory>('All');
@@ -138,7 +139,7 @@ export default function WorkPortfolioClient() {
                       <span>{project.timeframe}</span>
                     </div>
                     <img
-                      src={leadVisual.src}
+                      src={assetPath(leadVisual.src)}
                       alt={leadVisual.alt}
                       className="aspect-[16/10] w-full object-cover object-top"
                     />
