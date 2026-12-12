@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  --bw-ivory: #F4F0E8;
+  --bw-ivory-soft: #EFE9DD;
+  --bw-sandstone: #D8C9B5;
+  --bw-charcoal: #292A26;
+  --bw-charcoal-soft: #3D3E38;
+  --bw-olive: #747A61;
+  --bw-terracotta: #A66F55;
+  --bw-concrete: #AAA9A1;
+  --bw-rule: rgba(41, 42, 38, 0.14);
+
+  /* Preserved BridgeWatch Platform UI accent tokens (used strictly inside platform frames) */
+  --bw-platform-navy: #081018;
+  --bw-platform-panel: #0d1721;
+  --bw-platform-border: #1e2c38;
+  --bw-platform-ink: #e8eef5;
+}
+
+@layer base {
+  html {
+    background-color: var(--bw-ivory);
+    color: var(--bw-charcoal);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bw-ivory);
+    color: var(--bw-charcoal);
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif), Georgia, serif;
+    letter-spacing: -0.02em;
+    color: var(--bw-charcoal);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--bw-terracotta);
+    outline-offset: 3px;
+  }
+}
+
+.editorial-rule {
+  border-top: 1px solid var(--bw-rule);
+}
+
+.eyebrow-label {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bw-olive);
+}
+
+.platform-frame {
+  background-color: var(--bw-platform-navy);
+  border: 1px solid var(--bw-platform-border);
+  color: var(--bw-platform-ink);
+}
