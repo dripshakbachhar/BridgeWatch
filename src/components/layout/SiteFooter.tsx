@@ -16,15 +16,13 @@ export default function SiteFooter() {
               {SITE_CONFIG.philosophy}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a
+              <Link
                 href={SITE_CONFIG.livePlatformUrl}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 bg-[var(--bw-charcoal)] px-4 py-2.5 font-mono text-xs uppercase tracking-[0.1em] text-[var(--bw-ivory)] transition-colors hover:bg-[var(--bw-olive)]"
               >
                 Live Platform
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+              </Link>
               <a
                 href={SITE_CONFIG.githubUrl}
                 target="_blank"

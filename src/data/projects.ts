@@ -128,7 +128,7 @@ export const PROJECTS: ProjectRecord[] = [
       { label: 'Seeded experiments', value: 'EXP-01..07' },
     ],
     externalLinks: [
-      { label: 'Launch live platform', href: 'https://bridgewatch-src.vercel.app/' },
+      { label: 'Open interactive platform', href: '/platform' },
       { label: 'Inspect GitHub repository', href: 'https://github.com/dripshakbachhar/BridgeWatch' },
     ],
   },

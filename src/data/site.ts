@@ -9,7 +9,7 @@ export const SITE_CONFIG = {
   tagline: 'Civil Engineering Research, Infrastructure Intelligence & Digital Innovation',
   description:
     'BridgeWatch is an independent engineering research and digital innovation initiative exploring how structural mechanics, geospatial datasets, and computational tools inform infrastructure understanding in Nepal and internationally.',
-  livePlatformUrl: 'https://bridgewatch-src.vercel.app/',
+  livePlatformUrl: '/platform',
   githubUrl: 'https://github.com/dripshakbachhar/BridgeWatch',
   copyrightYear: 2026,
   founder: {

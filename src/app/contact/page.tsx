@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import ContactForm from '@/components/contact/ContactForm';
 import { SITE_CONFIG } from '@/data/site';
@@ -45,15 +46,13 @@ export default function ContactPage() {
                 <span>GitHub · BridgeWatch</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
-              <a
+              <Link
                 href={SITE_CONFIG.livePlatformUrl}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="flex items-center justify-between border border-[var(--bw-rule)] bg-[var(--bw-ivory)] px-4 py-3 font-mono text-xs hover:border-[var(--bw-charcoal)]"
               >
-                <span>Live Platform · Vercel</span>
+                <span>Interactive Platform · /platform</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+              </Link>
             </div>
           </div>
 

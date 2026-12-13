@@ -132,15 +132,13 @@ export default function HomePage() {
                   <span>Read Full Technical Case Study</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <a
+                <Link
                   href={SITE_CONFIG.livePlatformUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="inline-flex items-center justify-between border border-[var(--bw-charcoal)] px-5 py-3.5 font-mono text-xs uppercase tracking-[0.12em] transition-colors hover:bg-[var(--bw-sandstone)]/45"
                 >
-                  <span>Launch bridgewatch-src.vercel.app</span>
+                  <span>Open Interactive Platform</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </a>
+                </Link>
               </div>
             </div>
           </div>

@@ -116,18 +116,29 @@ export default function WorkPortfolioClient() {
                     {isFlagship ? 'Read Full Case Study' : 'Inspect Concept Specification'}
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
-                  {project.externalLinks?.map((link) => (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 border border-[var(--bw-rule)] px-3.5 py-2.5 font-mono text-xs uppercase tracking-[0.1em] hover:border-[var(--bw-charcoal)]"
-                    >
-                      {link.label}
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  ))}
+                  {project.externalLinks?.map((link) =>
+                    link.href.startsWith('/') ? (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        className="inline-flex items-center gap-1.5 border border-[var(--bw-rule)] px-3.5 py-2.5 font-mono text-xs uppercase tracking-[0.1em] hover:border-[var(--bw-charcoal)]"
+                      >
+                        {link.label}
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    ) : (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 border border-[var(--bw-rule)] px-3.5 py-2.5 font-mono text-xs uppercase tracking-[0.1em] hover:border-[var(--bw-charcoal)]"
+                      >
+                        {link.label}
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    ),
+                  )}
                 </div>
               </div>
 

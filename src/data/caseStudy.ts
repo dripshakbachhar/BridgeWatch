@@ -17,7 +17,7 @@ export interface TelemetryChannelSpec {
 export const BRIDGEWATCH_CASE_STUDY = {
   title: 'BridgeWatch — Nepal Bridge Intelligence & Structural Health Monitoring Platform',
   eyebrow: 'FLAGSHIP ENGINEERING PLATFORM · CASE STUDY 01',
-  liveUrl: 'https://bridgewatch-src.vercel.app/',
+  liveUrl: '/platform',
   repoUrl: 'https://github.com/dripshakbachhar/BridgeWatch',
   summary:
     'An open-source civil engineering research and infrastructure intelligence platform unifying historical Strategic Road Network (SRN) bridge records, analytical Euler–Bernoulli 3D beam mechanics, synthetic SHM research experiments, and regional USGS seismic context.',

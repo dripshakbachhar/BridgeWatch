@@ -79,15 +79,13 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
-          <a
+          <Link
             href={SITE_CONFIG.livePlatformUrl}
-            target="_blank"
-            rel="noopener noreferrer"
             className="hidden whitespace-nowrap items-center gap-1.5 border border-[var(--bw-charcoal)] px-3.5 py-2 font-mono text-xs uppercase tracking-[0.1em] text-[var(--bw-charcoal)] transition-colors hover:bg-[var(--bw-charcoal)] hover:text-[var(--bw-ivory)] sm:inline-flex"
           >
             Live Platform
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          </Link>
 
           <button
             type="button"
@@ -129,15 +127,13 @@ export default function SiteHeader() {
               );
             })}
             <li className="pt-3">
-              <a
+              <Link
                 href={SITE_CONFIG.livePlatformUrl}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="flex items-center justify-between border border-[var(--bw-charcoal)] px-3 py-2.5 font-mono text-xs uppercase tracking-[0.1em]"
               >
-                <span>Open Live BridgeWatch App</span>
+                <span>Open BridgeWatch Platform</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              </Link>
             </li>
           </ul>
         </nav>

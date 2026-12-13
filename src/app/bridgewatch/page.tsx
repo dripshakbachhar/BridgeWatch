@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import {
   BeamMechanicsDiagram,
@@ -38,15 +39,13 @@ export default function BridgeWatchCaseStudyPage() {
         </p>
 
         <div className="mt-8 flex flex-wrap gap-4">
-          <a
+          <Link
             href={BRIDGEWATCH_CASE_STUDY.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-[var(--bw-charcoal)] px-5 py-3 font-mono text-xs uppercase tracking-[0.12em] text-[var(--bw-ivory)] hover:bg-[var(--bw-terracotta)]"
           >
-            Open Live Platform
+            Open Interactive Platform
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </a>
+          </Link>
           <a
             href={BRIDGEWATCH_CASE_STUDY.repoUrl}
             target="_blank"
@@ -380,15 +379,13 @@ export default function BridgeWatchCaseStudyPage() {
             </ul>
 
             <div className="mt-8 flex flex-wrap gap-4 border-t border-[var(--bw-rule)] pt-6">
-              <a
+              <Link
                 href={BRIDGEWATCH_CASE_STUDY.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 bg-[var(--bw-charcoal)] px-5 py-3 font-mono text-xs uppercase tracking-[0.12em] text-[var(--bw-ivory)] hover:bg-[var(--bw-terracotta)]"
               >
-                Explore bridgewatch-src.vercel.app
+                Open Interactive Platform
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              </Link>
               <a
                 href={BRIDGEWATCH_CASE_STUDY.repoUrl}
                 target="_blank"

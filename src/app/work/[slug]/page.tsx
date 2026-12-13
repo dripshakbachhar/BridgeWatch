@@ -72,18 +72,29 @@ export default async function ProjectDetailPage({
             >
               Open Flagship 8-Section Case Study
             </Link>
-            {project.externalLinks?.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 border border-[var(--bw-charcoal)] px-4 py-2.5 font-mono text-xs uppercase tracking-[0.1em]"
-              >
-                {link.label}
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            ))}
+            {project.externalLinks?.map((link) =>
+              link.href.startsWith('/') ? (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="inline-flex items-center gap-1.5 border border-[var(--bw-charcoal)] px-4 py-2.5 font-mono text-xs uppercase tracking-[0.1em]"
+                >
+                  {link.label}
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              ) : (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 border border-[var(--bw-charcoal)] px-4 py-2.5 font-mono text-xs uppercase tracking-[0.1em]"
+                >
+                  {link.label}
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              ),
+            )}
           </div>
         )}
       </header>
