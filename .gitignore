@@ -6,3 +6,4 @@ coverage/
 *.tsbuildinfo
 .env*.local
 .DS_Store
+next-env.d.ts
